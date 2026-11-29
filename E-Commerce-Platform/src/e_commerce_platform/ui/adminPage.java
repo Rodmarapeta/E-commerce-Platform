@@ -1,9 +1,11 @@
+
 package e_commerce_platform.ui;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.*;
 import java.awt.*;
+import e_commerce_platform.UserSession;
 
 public class adminPage extends JFrame implements ActionListener {
 
@@ -56,9 +58,9 @@ public class adminPage extends JFrame implements ActionListener {
         logoutButton = new JButton("Logout");
         logoutButton.setBounds(580, 480, 140, 35);
         add(logoutButton);
-        
+
         homeButton = new JButton("Home Page");
-        homeButton.setBounds(580, 30, 100, 30);
+        homeButton.setBounds(580, 30, 140, 30);
         add(homeButton);
 
         productsButton.addActionListener(this);
@@ -90,20 +92,29 @@ public class adminPage extends JFrame implements ActionListener {
             dispose();
 
         } else if (e.getSource() == logoutButton) {
-            int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION);
+
+            int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "Are you sure you want to logout?",
+                    "Logout",
+                    JOptionPane.YES_NO_OPTION
+            );
 
             if (confirm == JOptionPane.YES_OPTION) {
+                UserSession.clearSession();
+
                 loginPage login = new loginPage();
                 login.setVisible(true);
                 dispose();
             }
-        }
-        else if (e.getSource() == homeButton){
+
+        } else if (e.getSource() == homeButton) {
             homePage b = new homePage();
             b.setVisible(true);
-            this.dispose();
-        } 
+            dispose();
+        }
     }
+
     public static void main(String[] args) {
         adminPage a = new adminPage();
         a.setVisible(true);

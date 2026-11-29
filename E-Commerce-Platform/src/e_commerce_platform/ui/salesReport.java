@@ -1,144 +1,90 @@
 package e_commerce_platform.ui;
 
-import e_commerce_platform.Order;
-import java.util.List;
+import dao.SalesReportDao;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+public class salesReport extends JFrame implements ActionListener {
 
-public class salesReport extends JFrame implements ActionListener 
-{
+    private JLabel headerTitle, revlbl, revValuelbl, ordersTitle, ordersValue;
+    private JButton refreshButton, backButton;
+    private SalesReportDao salesDao;
 
-    private JButton backButton, newSaleButton, transactionsButton, analyticsButton,
-            discountsButton, reportsButton;
-    private JLabel headerTitle, revlbl, revValuelbl, ordersTitle, ordersValue, aovTitle,
-            aovValue, statusLabel;
+    public salesReport() {
 
-    public salesReport()
-    {
+        salesDao = new SalesReportDao();
+
         setTitle("Sales Report");
-        setSize(800, 800);
+        setSize(800, 600);
         setLayout(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
 
         headerTitle = new JLabel("SALES MANAGEMENT DASHBOARD");
-        headerTitle.setBounds(30, 20, 350, 30);
+        headerTitle.setFont(new Font("Arial", Font.BOLD, 24));
+        headerTitle.setBounds(30, 30, 500, 40);
         add(headerTitle);
 
         backButton = new JButton("Back");
-        backButton.setBounds(650, 18, 100, 35);
+        backButton.setBounds(650, 30, 100, 35);
         add(backButton);
 
         revlbl = new JLabel("TOTAL REVENUE");
-        revlbl.setBounds(40, 85, 200, 20);
+        revlbl.setFont(new Font("Arial", Font.BOLD, 16));
+        revlbl.setBounds(50, 130, 200, 30);
         add(revlbl);
 
-        revValuelbl = new JLabel("PHP 0.00");
-        revValuelbl.setBounds(40, 105, 200, 30);
+        revValuelbl = new JLabel();
+        revValuelbl.setFont(new Font("Arial", Font.BOLD, 26));
+        revValuelbl.setBounds(50, 165, 300, 50);
         add(revValuelbl);
 
         ordersTitle = new JLabel("TOTAL ORDERS");
-        ordersTitle.setBounds(280, 85, 200, 20);
+        ordersTitle.setFont(new Font("Arial", Font.BOLD, 16));
+        ordersTitle.setBounds(420, 130, 200, 30);
         add(ordersTitle);
 
-        ordersValue = new JLabel("0");
-        ordersValue.setBounds(280, 105, 200, 30);
+        ordersValue = new JLabel();
+        ordersValue.setFont(new Font("Arial", Font.BOLD, 26));
+        ordersValue.setBounds(420, 165, 200, 50);
         add(ordersValue);
 
-        newSaleButton = new JButton("New Sale / POS Terminal");
-        newSaleButton.setBounds(30, 180, 350, 140);
-        add(newSaleButton);
+        refreshButton = new JButton("Refresh Report");
+        refreshButton.setBounds(50, 280, 180, 45);
+        add(refreshButton);
 
-        transactionsButton = new JButton("Recent Transactions");
-        transactionsButton.setBounds(400, 180, 350, 140);
-        add(transactionsButton);
-
-        analyticsButton = new JButton("Sales Analytics & Graphs");
-        analyticsButton.setBounds(30, 340, 350, 140);
-        add(analyticsButton);
-
-        discountsButton = new JButton("Discounts & Promotions");
-        discountsButton.setBounds(400, 340, 350, 140);
-        add(discountsButton);
-
-        reportsButton = new JButton("Generate Monthly Sales Report");
-        reportsButton.setBounds(30, 510, 720, 100);
-        add(reportsButton);
-
-        statusLabel = new JLabel("Last updated: Today at 10:00 AM");
-        statusLabel.setBounds(30, 630, 300, 25);
-        add(statusLabel);
-
-        //add action listeners
+        refreshButton.addActionListener(this);
         backButton.addActionListener(this);
-        newSaleButton.addActionListener(this);
-        transactionsButton.addActionListener(this);
-        reportsButton.addActionListener(this);
 
-        updateSalesDashboard();
+        displayReport();
     }
 
-    private void updateSalesDashboard() 
-    {
-        List<Order> orders = Order.getPlacedOrders();
-        double totalRevenue = 0.0;
+    public void displayReport() {
 
-        for (Order order : orders) 
-        {
-            totalRevenue += order.getTotalPrice();
-        }
-        revValuelbl.setText(String.format("PHP %.2f", totalRevenue));
-        ordersValue.setText(String.valueOf(orders.size()));
+        double totalSales = salesDao.getTotalSales();
+        int totalOrders = salesDao.getTotalOrders();
+
+        revValuelbl.setText(String.format("PHP %.2f", totalSales));
+        ordersValue.setText(String.valueOf(totalOrders));
     }
 
-    public void actionPerformed(ActionEvent e)
-    {
-        if (e.getSource() == backButton) 
-        {
-            userShop a = new userShop();
-            a.setVisible(true);
-            this.dispose();
-        }
-        else if (e.getSource() == reportsButton) 
-        {
-            List<Order> orders = Order.getPlacedOrders();
-            updateSalesDashboard();
+    @Override
+    public void actionPerformed(ActionEvent e) {
 
-            if (orders.isEmpty())
-            {
-                JOptionPane.showMessageDialog(this, "No sales data", "Sales Report", JOptionPane.INFORMATION_MESSAGE);
-            }
-            else
-            {
-                String report = " ";
-                double Revenue = 0.0;
+        if (e.getSource() == refreshButton) {
 
-                for (Order order : orders)
-                {
-                    report += "Order ID: #" + order.getOrderId() + "\n"
-                            + "Customer: " + order.getCustomerName() + "\n"
-                            + "Amount: PHP " + String.format("%.2f", order.getTotalPrice()) + "\n";
-                    Revenue += order.getTotalPrice();
-                }
+            displayReport();
 
-                report += "\nTotal Orders: " + orders.size() + "\nTotal Revenue: " + String.format("%.2f", Revenue);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Sales report updated!"
+            );
 
-                JTextArea textArea = new JTextArea(report, 20, 45);
-                textArea.setEditable(false);
-                JScrollPane scrollPane = new JScrollPane(textArea);
-
-                JOptionPane.showMessageDialog(this, scrollPane, "Generated Sales Report", JOptionPane.INFORMATION_MESSAGE);
-            }
-        }
-        else if (e.getSource() == newSaleButton)
-        {
-            sellProduct sell = new sellProduct();
-            sell.setVisible(true);
-            this.dispose();
+        } else if (e.getSource() == backButton) {
+            dispose();
         }
     }
 }
