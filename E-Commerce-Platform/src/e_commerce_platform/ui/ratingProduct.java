@@ -16,7 +16,7 @@ public class ratingProduct extends JFrame implements ActionListener{
     JLabel lbl1,productJLabel, productpriceJLabel,productquantityJLabel,productCategoryJLabel;
     JTextArea reviewtxt;
     
-    public ratingProduct{
+    public ratingProduct (){
         
         setSize(800,800);
         setTitle("Rating product");

@@ -11,6 +11,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
+import java.util.Comparator;
 
 
 public class homePage extends JFrame implements ActionListener {
@@ -226,12 +228,7 @@ public class homePage extends JFrame implements ActionListener {
         panel = new JPanel();
         panel.setLayout(null);
         panel.setPreferredSize(new Dimension(200, 220));
-<<<<<<< HEAD
-        panel.setBorder(
-        BorderFactory.createLineBorder(Color.LIGHT_GRAY));
-=======
         panel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
->>>>>>> origin/main
 
         productName = new JLabel(product.getName());
         productName.setBounds(15, 25, 185, 30);

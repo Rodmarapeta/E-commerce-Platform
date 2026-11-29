@@ -7,24 +7,15 @@ public class UserSession {
     private static HashMap<String, Object> session =
             new HashMap<>();
 
-    public static void setUser(int id, String name, String userEmail) {
+    public static void setUser(int id, String name, String userEmail, String role) {
         session.put("userId", id);
         session.put("username", name);
         session.put("email", userEmail);
-import e_commerce_platform.ui.userProfilePage;
+        session.put("role", role);
+    }
 
-public class UserSession {
-    
-    private static int userId;
-    private static String username;
-    private static String email;
-    private static String role;
-    
-    public static void setUser(int id, String name, String userEmail, String role) {
-        userId = id;
-        username = name;
-        email = userEmail;
-        role = role;
+    public static void setUser(int id, String name, String userEmail) {
+        setUser(id, name, userEmail, "User");
     }
 
     public static int getUserId() {
@@ -39,18 +30,16 @@ public class UserSession {
         return (String) session.get("email");
     }
 
-    public static void clearSession() {
-        session.clear();
     public static String getRole() {
-        return role;
+        return (String) session.get("role");
     }
+
     public static boolean isAdmin() {
+        String role = getRole();
         return role != null && role.equalsIgnoreCase("ADMIN");
     }
+
     public static void clearSession() {
-        userId = 0;
-        username = null;
-        email = null;
-        role = null;
+        session.clear();
     }
 }
