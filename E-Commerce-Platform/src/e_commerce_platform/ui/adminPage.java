@@ -1,5 +1,6 @@
 package e_commerce_platform.ui;
 
+import e_commerce_platform.UserSession;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.*;

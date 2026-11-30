@@ -6,6 +6,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
 import dao.ManagesOrderDao;
+import e_commerce_platform.UserSession;
 
 public class ManageOrdersPage extends JFrame implements ActionListener {
 
@@ -92,11 +93,14 @@ public class ManageOrdersPage extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == backButton) {
-
+            if (UserSession.isAdmin()) {
             adminPage admin = new adminPage();
             admin.setVisible(true);
+            } else {
+            userShop shop = new userShop();
+            shop.setVisible(true);
+            }
             this.dispose();
-
         } else if (e.getSource() == viewOrderButton) {
             int selectedRow = ordersTable.getSelectedRow();
 

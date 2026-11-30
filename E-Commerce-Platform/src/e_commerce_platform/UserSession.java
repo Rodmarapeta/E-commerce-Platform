@@ -9,11 +9,11 @@ public class UserSession {
     private static String email;
     private static String role;
     
-    public static void setUser(int id, String name, String userEmail, String role) {
-        userId = id;
-        username = name;
-        email = userEmail;
-        role = role;
+    public static void setUser(int id, String name, String userEmail, String userRole) {
+    userId = id;
+    username = name;
+    email = userEmail;
+    role = userRole;
     }
     public static int getUserId() {
         return userId;

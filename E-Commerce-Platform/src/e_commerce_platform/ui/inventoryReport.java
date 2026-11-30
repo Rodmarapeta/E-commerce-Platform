@@ -99,6 +99,7 @@ public class inventoryReport extends JFrame implements ActionListener
 
         //add to actionlistner
         btnBack.addActionListener(this);
+        btnSalesReport.addActionListener(this);
     }
     public void actionPerformed(ActionEvent e) 
     {
@@ -111,6 +112,12 @@ public class inventoryReport extends JFrame implements ActionListener
         {
             //make inventory report
             
+        }
+        else if (e.getSource() == btnSalesReport) 
+        {
+            salesReport a = new salesReport();
+            a.setVisible(true);
+            this.dispose();
         }
     }
 
