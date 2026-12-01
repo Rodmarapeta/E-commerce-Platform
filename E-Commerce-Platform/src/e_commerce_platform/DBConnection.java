@@ -5,6 +5,8 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
 
 public class DBConnection {
 
@@ -13,6 +15,7 @@ public class DBConnection {
     private static final String PASS = "";
 
     public static void createDatabase() {
+
         String query = "CREATE DATABASE IF NOT EXISTS e_commerce_db";
 
         try (Connection conn = DriverManager.getConnection(URL, USER, PASS);
@@ -28,10 +31,9 @@ public class DBConnection {
     }
 
     public static Connection getConnection() {
-        try {
-            Connection conn = DriverManager.getConnection(
-                    URL + "e_commerce_db", USER, PASS);
 
+        try {
+            Connection conn = DriverManager.getConnection(URL + "e_commerce_db", USER, PASS);
             System.out.println("Connected to E-Commerce database!");
             return conn;
 
@@ -70,6 +72,7 @@ public class DBConnection {
             + "payment_method VARCHAR(50) NOT NULL, "
             + "total_price DECIMAL(10,2) NOT NULL, "
             + "order_status VARCHAR(50) DEFAULT 'Pending', "
+            + "payment_status VARCHAR(30) DEFAULT 'Pending', "
             + "order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
             + ")",
 
@@ -106,6 +109,45 @@ public class DBConnection {
         }
     }
 
+    public static void addPaymentStatusColumn() {
+
+        String query = "ALTER TABLE orders " + "ADD COLUMN payment_status VARCHAR(30) DEFAULT 'Pending'";
+
+        try (Connection conn = getConnection()) {
+
+            if (conn == null) {
+                return;
+            }
+
+            DatabaseMetaData meta = conn.getMetaData();
+            boolean columnExists = false;
+
+            try (ResultSet result = meta.getColumns(
+                    conn.getCatalog(), null, "orders", "payment_status")) {
+
+                if (result.next()) {
+                    columnExists = true;
+                }
+            }
+
+            if (!columnExists) {
+
+                try (Statement stmt = conn.createStatement()) {
+                    stmt.executeUpdate(query);
+                }
+
+                System.out.println("Payment status column added!");
+
+            } else {
+                System.out.println("Payment status column already exists.");
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Failed to add payment status column!");
+            e.printStackTrace();
+        }
+    }
+
     public static void defaultadmin() throws Exception {
 
         String table = "CREATE TABLE IF NOT EXISTS users ("
@@ -115,8 +157,7 @@ public class DBConnection {
                 + "password VARCHAR(255) NOT NULL, "
                 + "`role` VARCHAR(20) NOT NULL DEFAULT 'User')";
 
-        String insert = "INSERT IGNORE INTO users(username, email, password, `role`) "
-                + "VALUES (?, ?, ?, ?)";
+        String insert = "INSERT IGNORE INTO users(username, email, password, `role`) " + "VALUES (?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection()) {
 
@@ -130,23 +171,23 @@ public class DBConnection {
             }
 
             String password = "admin123";
-              String hash = Encryption.securePassword(password);
+            String hash = Encryption.securePassword(password);
 
-              try (PreparedStatement ps = conn.prepareStatement(insert)) {
+            try (PreparedStatement ps = conn.prepareStatement(insert)) {
 
-               ps.setString(1, "Admin");
-               ps.setString(2, "admin@gmail.com");
-               ps.setString(3, hash);
-               ps.setString(4, "Admin");
+                ps.setString(1, "Admin");
+                ps.setString(2, "admin@gmail.com");
+                ps.setString(3, hash);
+                ps.setString(4, "Admin");
 
-             int result = ps.executeUpdate();
+                int result = ps.executeUpdate();
 
-           if (result > 0) {
-             System.out.println("Default Admin is created!");
-           } else {
-             System.out.println("Admin already exists.");
-          }
-      }
+                if (result > 0) {
+                    System.out.println("Default Admin is created!");
+                } else {
+                    System.out.println("Admin already exists.");
+                }
+            }
 
         } catch (SQLException ex) {
             ex.printStackTrace();
@@ -154,8 +195,10 @@ public class DBConnection {
     }
 
     public static void initializeDatabase() {
+
         createDatabase();
         createTables();
+        addPaymentStatusColumn();
 
         try {
             defaultadmin();
