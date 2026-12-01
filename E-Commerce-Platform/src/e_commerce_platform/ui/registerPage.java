@@ -9,15 +9,15 @@ import java.sql.SQLException;
 import e_commerce_platform.DBConnection;
 import e_commerce_platform.Encryption;
 
-public class registerPage extends JFrame implements ActionListener 
-{
+public class registerPage extends JFrame implements ActionListener {
+    
     private JLabel lblTitle, lblUsername, lblEmail, lblPassword, lblConfirmPassword;
     private JTextField txtUsername, txtEmail;
     private JPasswordField txtPassword, txtConfirmPassword;
     private JButton btnRegister, btnBack;
 
-    public registerPage() 
-    {
+    public registerPage() {
+        
         setTitle("E-Commerce Platform - Register");
         setSize(1000, 650);
         setLayout(null);
@@ -73,67 +73,62 @@ public class registerPage extends JFrame implements ActionListener
         btnBack.addActionListener(this);
     }
 
-    @Override
-    public void actionPerformed(ActionEvent e) 
-    {
-        if (e.getSource() == btnRegister) 
-        {
-            String username = txtUsername.getText();
-            String email = txtEmail.getText();
-            String password = new String(txtPassword.getPassword());
-            String confirmPassword = new String(txtConfirmPassword.getPassword());
+@Override
+public void actionPerformed(ActionEvent e) {
+    if (e.getSource() == btnRegister) {
+        
+        String username = txtUsername.getText().trim();
+        String email = txtEmail.getText().trim();
+        String password = new String(txtPassword.getPassword());
+        String confirmPassword = new String(txtConfirmPassword.getPassword());
 
-            if (username.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) 
-            {
-                JOptionPane.showMessageDialog(this, "Please complete all fields", "Input Error", JOptionPane.ERROR_MESSAGE);
-            } 
-            else if (!password.equals(confirmPassword)) 
-            {
-                JOptionPane.showMessageDialog(this, "Passwords do not match", "Input Error", JOptionPane.ERROR_MESSAGE);
-            } 
-            else 
-            {
-                String sql = "Insert into users (username, email, password) Values (?, ?, ?)";
-                try 
-                {
-                    Connection con = DBConnection.getConnection();
-                    if (con == null) 
-                    {
-                        JOptionPane.showMessageDialog(this, "Database connection failed!");
-                        return;
-                    }
-                    
-                    String hashedPassword = Encryption.securePassword(password);
-                    PreparedStatement pst = con.prepareStatement(sql);
-                    
-                    pst.setString(1, username);
-                    pst.setString(2, email);
-                    pst.setString(3, hashedPassword);
-                    
-                    pst.executeUpdate();
-                    
+        if (username.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please complete all fields", "Input Error", JOptionPane.ERROR_MESSAGE);
+            
+        } else if (!password.equals(confirmPassword)) {
+            JOptionPane.showMessageDialog(this, "Passwords do not match", "Input Error", JOptionPane.ERROR_MESSAGE);
+        } 
+        
+        else {
+            String sql = "INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)";
+
+            try {
+                Connection con = DBConnection.getConnection();
+
+                if (con == null) {
+                    JOptionPane.showMessageDialog(this, "Database connection failed!");
+                    return;
+                }
+
+                String hashedPassword = Encryption.securePassword(password);
+                PreparedStatement pst = con.prepareStatement(sql);
+
+                pst.setString(1, username);
+                pst.setString(2, email);
+                pst.setString(3, hashedPassword);
+                pst.setString(4, "USER");
+
+                int result = pst.executeUpdate();
+                if (result > 0){
                     JOptionPane.showMessageDialog(this, "Registration Successful!");
-                    
-                    pst.close();
-                    con.close();
-                    
+
                     loginPage login = new loginPage();
                     login.setVisible(true);
                     this.dispose();
-                    
-                } 
-                catch (Exception ex) 
-                {
-                    JOptionPane.showMessageDialog(this, "Registration failed: " + ex.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
-                    ex.printStackTrace();
                 }
+
+                pst.close();
+                con.close();
+            } 
+            catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Registration failed: " + ex.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
+                ex.printStackTrace();
             }
-        } 
-        else if (e.getSource() == btnBack) 
-        {
-            loginPage login = new loginPage();
-            login.setVisible(true);
-            this.dispose();
         }
+    } else if (e.getSource() == btnBack) {
+        loginPage login = new loginPage();
+        login.setVisible(true);
+        this.dispose();
     }
+  }
 }
