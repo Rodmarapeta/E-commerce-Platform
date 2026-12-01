@@ -1,4 +1,3 @@
-
 package e_commerce_platform.ui;
 
 import e_commerce_platform.Cart;
@@ -12,17 +11,15 @@ import dao.OrderDao;
 
 public class CheckoutPage extends JFrame implements ActionListener {
 
-    private JLabel titleLabel, nameLabel, addressLabel;
-    private JLabel orderLabel, totalLabel;
-
+    private JLabel titleLabel, nameLabel, addressLabel, orderLabel, totalLabel;
     private JTextField nameField, addressField;
     private JTextArea orderArea;
     private JButton placeOrderButton;
-
     private Cart cart;
     private OrderDao orderDao;
 
     public CheckoutPage(Cart cart) {
+        
         this.cart = cart;
         this.orderDao = new OrderDao();
 
@@ -65,10 +62,7 @@ public class CheckoutPage extends JFrame implements ActionListener {
         add(orderArea);
 
         for (Product product : cart.getCartProducts()) {
-            orderArea.append(
-                product.getName() + " - PHP "
-                + String.format("%.2f", product.getPrice()) + "\n"
-            );
+            orderArea.append(product.getName() + " - PHP " + String.format("%.2f", product.getPrice()) + "\n");
         }
 
         totalLabel = new JLabel("Total: PHP " + String.format("%.2f", cart.getTotalPrice()));
@@ -85,55 +79,36 @@ public class CheckoutPage extends JFrame implements ActionListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-
         if (e.getSource() == placeOrderButton) {
 
             if (nameField.getText().trim().isEmpty()|| addressField.getText().trim().isEmpty()) {
                 JOptionPane.showMessageDialog(this,"Please enter your name and delivery address.");
+                
             } else if (cart.isEmpty()) {
                 JOptionPane.showMessageDialog(this,"Your cart is empty. Please add a product first.");
+                
             } else if (UserSession.getUserId() <= 0) {
                 JOptionPane.showMessageDialog(this,"Please login first.");
+                
             } else {
-                int confirm = JOptionPane.showConfirmDialog(
-                    this,
-                    "Confirm your order for PHP "
-                    + String.format("%.2f", cart.getTotalPrice()) + "?",
-                    "Confirm Order",
-                    JOptionPane.YES_NO_OPTION
-                );
+                int confirm = JOptionPane.showConfirmDialog(this, "Confirm your order for PHP " + String.format("%.2f", cart.getTotalPrice()) + "?", "Confirm Order", JOptionPane.YES_NO_OPTION);
+               
                 if (confirm == JOptionPane.YES_OPTION) {
-                    boolean saved = orderDao.saveOrder(
-                        UserSession.getUserId(),
-                        nameField.getText().trim(),
-                        addressField.getText().trim(),
-                        "Not Provided",
-                        "Cash on Delivery",
-                        cart
-                    );
+                    boolean saved = orderDao.saveOrder(UserSession.getUserId(), nameField.getText().trim(), addressField.getText().trim(), "Not Provided", "Cash on Delivery", cart);
 
                     if (saved) {
-                        JOptionPane.showMessageDialog(
-                            this,
-                            "Order placed successfully!\n"
-                            + "Customer: " + nameField.getText().trim()
-                            + "\nDelivery Address: "
-                            + addressField.getText().trim()
-                        );
+                        JOptionPane.showMessageDialog(this, "Order placed successfully!\n" + "Customer: " + nameField.getText().trim() + "\nDelivery Address: " + addressField.getText().trim());
 
                         cart.clearCart();
-
                         homePage home = new homePage();
                         home.setVisible(true);
-
                         dispose();
 
                     } else {
-                        JOptionPane.showMessageDialog(this,"Failed to save your order. Please try again.");
-                    }
+                    JOptionPane.showMessageDialog(this, "Unable to place your order.\n" + "One or more products may be out of stock.\n" + "Please check your cart and try again.", "Order Failed", JOptionPane.WARNING_MESSAGE);
+                  }
                 }
             }
         }
     }
-
 }
