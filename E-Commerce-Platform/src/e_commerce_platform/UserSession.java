@@ -4,8 +4,7 @@ import java.util.HashMap;
 
 public class UserSession {
 
-    private static HashMap<String, Object> session =
-            new HashMap<>();
+    private static HashMap<String, Object> session = new HashMap<>();
 
     public static void setUser(int id, String name, String userEmail, String role) {
         session.put("userId", id);
@@ -36,7 +35,11 @@ public class UserSession {
 
     public static boolean isAdmin() {
         String role = getRole();
-        return role != null && role.equalsIgnoreCase("ADMIN");
+        return role != null && role.trim().equalsIgnoreCase("ADMIN");
+    }
+
+    public static boolean isLoggedIn() {
+        return getUserId() > 0;
     }
 
     public static void clearSession() {
