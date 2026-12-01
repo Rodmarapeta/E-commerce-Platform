@@ -10,6 +10,7 @@ public class E_Commerce_Platform {
 
         DBConnection.createDatabase();
         DBConnection.createTables();
+        DBConnection.addPaymentStatusColumn();
 
         try {
             DBConnection.defaultadmin();
