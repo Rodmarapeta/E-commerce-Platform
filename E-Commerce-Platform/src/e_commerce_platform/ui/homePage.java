@@ -3,15 +3,17 @@ package e_commerce_platform.ui;
 import e_commerce_platform.Cart;
 import e_commerce_platform.Product;
 import e_commerce_platform.ProductReview;
+import e_commerce_platform.UserSession;
 import dao.ProductDao;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Collections;
 import java.util.Comparator;
 
 
@@ -25,7 +27,7 @@ public class homePage extends JFrame implements ActionListener {
     private JTextField searchProduct;
     private List<Product> originalProducts = new ArrayList<>();
     private List<Product> allProducts = new ArrayList<>();
-    Cart cart= new Cart();
+    private final Cart cart = UserSession.getCart();
 
     private final String[] allCat = {
             "All Categories",
@@ -124,12 +126,13 @@ public class homePage extends JFrame implements ActionListener {
         categoryPanel.setBounds(0, 195, 1000, 85);
         add(categoryPanel);
         
-        JLabel sortLabel = new JLabel("Sort by Price:");
+        JLabel sortLabel = new JLabel("Sort by:");
         sortLabel.setBounds(30, 55, 100, 25);
         categoryPanel.add(sortLabel);
 
          String[] sortOptions = {
-            "Default Order", "Price: Low to High", "Price: High to Low"
+            "Default Order", "Price: Low to High", "Price: High to Low",
+            "Rating: High to Low", "Rating: Low to High"
         };
 
         sortComboBox = new JComboBox<>(sortOptions);
@@ -190,7 +193,6 @@ public class homePage extends JFrame implements ActionListener {
         //addtoactionlistener
         myAccountButton.addActionListener(this);
         cartButton.addActionListener(this);
-        searchButton.addActionListener(this);
         supportButton.addActionListener(this);
         homeButton.addActionListener(this);
     }
@@ -200,24 +202,23 @@ public class homePage extends JFrame implements ActionListener {
         ProductDao productDao = new ProductDao();
         allProducts = productDao.getAllProducts();
         originalProducts = new ArrayList<>(allProducts);
-        displayProducts("All Categories");
+        sortProducts();
     }
     
     private void sortProducts() {
 
-    String selectedSort = (String) sortComboBox.getSelectedItem();
-
-    if (selectedSort.equals("Default Order")) {
         allProducts = new ArrayList<>(originalProducts);
-
-    } else if (selectedSort.equals("Price: Low to High")) {
-        Collections.sort(allProducts, Comparator.comparingDouble(Product::getPrice));
-
-    } else if (selectedSort.equals("Price: High to Low")) {
-        Collections.sort(allProducts, Comparator.comparingDouble(Product::getPrice).reversed());
+        Comparator<Product> byPrice = Comparator.comparingDouble(Product::getPrice);
+        Comparator<Product> byRating = Comparator.comparingDouble(
+                product -> ProductReview.getAverageRating(product.getId()));
+        switch ((String) sortComboBox.getSelectedItem()) {
+            case "Price: Low to High" -> allProducts.sort(byPrice);
+            case "Price: High to Low" -> allProducts.sort(byPrice.reversed());
+            case "Rating: High to Low" -> allProducts.sort(byRating.reversed());
+            case "Rating: Low to High" -> allProducts.sort(byRating);
+        }
+        searchProducts();
     }
-    searchProducts();
-}
 
     JPanel panel;
     JLabel productName, productPrice, productCategory;
@@ -268,9 +269,7 @@ public class homePage extends JFrame implements ActionListener {
 
                 ProductReview.addReview(review);
 
-                double newAverage = ProductReview.getAverageRating(product.getId());
-                int newCount = ProductReview.getReviewCount(product.getId());
-                ratingLabel.setText(String.format("★ %.1f (%d reviews)", newAverage, newCount));
+                sortProducts();
 
                 JOptionPane.showMessageDialog(this, "Thank you for rating " + product.getName() + "!");
             }
@@ -281,9 +280,10 @@ public class homePage extends JFrame implements ActionListener {
         panel.add(addCartButton);
 
         addCartButton.addActionListener(e -> {
-        cart.addProduct(product);
-        JOptionPane.showMessageDialog(this,
-        product.getName() + " added to cart!");
+            String message = cart.addProduct(product)
+                    ? product.getName() + " added to cart!"
+                    : "No more stock is available for " + product.getName() + ".";
+            JOptionPane.showMessageDialog(this, message);
         });
 
         JButton orderButton = new JButton("Order");
@@ -293,21 +293,22 @@ public class homePage extends JFrame implements ActionListener {
         panel.add(orderButton);
 
         orderButton.addActionListener(e -> {
-        ordercheckout checkout = new ordercheckout(product);
-        checkout.setVisible(true);
+            if (product.getQuantity() < 1) {
+                JOptionPane.showMessageDialog(this, "This product is out of stock.");
+                return;
+            }
+            ordercheckout checkout = new ordercheckout(product);
+            checkout.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent event) {
+                    loadProducts();
+                    setVisible(true);
+                }
+            });
+            setVisible(false);
+            checkout.setVisible(true);
         });
         return panel;
-    }
-
-    private void displayProducts(String selectedCategory) {
-        productPanel.removeAll();
-        for (Product product : allProducts) {
-            if (selectedCategory.equals("All Categories")|| product.getCategory().equalsIgnoreCase(selectedCategory)){
-                productPanel.add(createProduct(product));
-            }
-        }
-        productPanel.revalidate();
-        productPanel.repaint();
     }
 
     private void searchProducts() {
@@ -337,18 +338,12 @@ public class homePage extends JFrame implements ActionListener {
         else if (e.getSource() == homeButton) {
             searchProduct.setText("");
             comboBox.setSelectedItem("All Categories");
-            displayProducts("All Categories");
+            searchProducts();
         }
         else if (e.getSource()== cartButton) {
             ShoppingCartPage ilocano = new ShoppingCartPage(cart);
             ilocano.setVisible(true);
             this.dispose();
-        }
-        else if (e.getSource()== searchButton) {
-
-        }
-        else if (e.getSource()== productPanel) {
-
         }
         else if (e.getSource() == supportButton) 
         {

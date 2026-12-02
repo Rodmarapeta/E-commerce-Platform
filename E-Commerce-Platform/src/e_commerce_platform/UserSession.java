@@ -5,6 +5,7 @@ import java.util.HashMap;
 public class UserSession {
 
     private static HashMap<String, Object> session = new HashMap<>();
+    private static Cart cart = new Cart();
 
     public static void setUser(int id, String name, String userEmail, String role) {
         session.put("userId", id);
@@ -42,7 +43,13 @@ public class UserSession {
         return getUserId() > 0;
     }
 
+    public static Cart getCart() {
+        return cart;
+    }
+
     public static void clearSession() {
         session.clear();
+        cart.clearCart();
+        cart = new Cart();
     }
 }

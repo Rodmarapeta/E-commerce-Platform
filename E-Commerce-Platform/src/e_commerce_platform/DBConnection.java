@@ -11,8 +11,14 @@ import java.sql.ResultSet;
 public class DBConnection {
 
     private static final String URL = "jdbc:mysql://localhost:3306/";
-    private static final String USER = "root";
-    private static final String PASS = "";
+    private static final String USER = System.getenv().getOrDefault("ECOMMERCE_DB_USER", "root");
+    private static final String PASS = System.getenv().getOrDefault("ECOMMERCE_DB_PASSWORD", "");
+    private static final String CREATE_USERS_TABLE = "CREATE TABLE IF NOT EXISTS users ("
+            + "id INT AUTO_INCREMENT PRIMARY KEY, "
+            + "username VARCHAR(50) NOT NULL UNIQUE, "
+            + "email VARCHAR(100) NOT NULL UNIQUE, "
+            + "password VARCHAR(255) NOT NULL, "
+            + "`role` VARCHAR(20) NOT NULL DEFAULT 'User')";
 
     public static void createDatabase() {
 
@@ -48,12 +54,7 @@ public class DBConnection {
 
         String[] tables = {
 
-            "CREATE TABLE IF NOT EXISTS users ("
-            + "id INT AUTO_INCREMENT PRIMARY KEY, "
-            + "username VARCHAR(50) NOT NULL UNIQUE, "
-            + "email VARCHAR(100) NOT NULL UNIQUE, "
-            + "password VARCHAR(255) NOT NULL"
-            + ")",
+            CREATE_USERS_TABLE,
 
             "CREATE TABLE IF NOT EXISTS products ("
             + "id INT AUTO_INCREMENT PRIMARY KEY, "
@@ -150,13 +151,6 @@ public class DBConnection {
 
     public static void defaultadmin() throws Exception {
 
-        String table = "CREATE TABLE IF NOT EXISTS users ("
-                + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                + "username VARCHAR(50) NOT NULL UNIQUE, "
-                + "email VARCHAR(100) NOT NULL UNIQUE, "
-                + "password VARCHAR(255) NOT NULL, "
-                + "`role` VARCHAR(20) NOT NULL DEFAULT 'User')";
-
         String insert = "INSERT IGNORE INTO users(username, email, password, `role`) " + "VALUES (?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection()) {
@@ -167,7 +161,19 @@ public class DBConnection {
             }
 
             try (Statement stmt = conn.createStatement()) {
-                stmt.executeUpdate(table);
+                stmt.executeUpdate(CREATE_USERS_TABLE);
+                try (ResultSet columns = conn.getMetaData().getColumns(
+                        conn.getCatalog(), null, "users", "role")) {
+                    if (!columns.next()) {
+                        try {
+                            stmt.executeUpdate("ALTER TABLE users ADD COLUMN `role` VARCHAR(20) NOT NULL DEFAULT 'User'");
+                        } catch (SQLException ex) {
+                            if (!"42S21".equals(ex.getSQLState())) {
+                                throw ex;
+                            }
+                        }
+                    }
+                }
             }
 
             String password = "admin123";
