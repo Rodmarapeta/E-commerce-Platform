@@ -6,11 +6,14 @@ import java.awt.event.ActionListener;
 import e_commerce_platform.UserSession;
 import e_commerce_platform.ui.loginPage;
 import e_commerce_platform.Cart;
+import dao.OrderHistoryDao;
+import java.util.List;
 
 public class userProfilePage extends JFrame implements ActionListener{
 
     private JLabel nameLabel, emailLabel;
-    private JButton backButton, cartButton, orderButton, reviewsButton, addressButton, accountButton, logoutButton;
+    private OrderHistoryDao orderHistoryDao;
+    private JButton backButton, cartButton, orderButton, reviewsButton, shopButton, addressButton, accountButton, logoutButton;
     private Cart cart;
     
     public userProfilePage() {

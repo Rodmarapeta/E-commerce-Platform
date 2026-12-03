@@ -18,7 +18,6 @@ public class ordercheckout extends JFrame implements ActionListener {
     private JComboBox<String> paymentCombo;
     private JTextArea orderArea;
     private JButton placeOrderButton;
-
     private final Cart cart;
     private final Product singleProduct;
     private final OrderDao orderDao;
@@ -35,7 +34,7 @@ public class ordercheckout extends JFrame implements ActionListener {
         this.cart = (cart != null) ? cart : new Cart();
         this.singleProduct = selectedProduct;
         if (selectedProduct != null) {
-            this.cart.addProduct(selectedProduct);
+        this.cart.addProduct(selectedProduct);
         }
         this.orderDao = new OrderDao();
         initComponents();
@@ -43,6 +42,7 @@ public class ordercheckout extends JFrame implements ActionListener {
     }
 
     private void initComponents() {
+        
         setTitle("Order Checkout");
         setSize(600, 610);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -82,8 +82,8 @@ public class ordercheckout extends JFrame implements ActionListener {
             quantitySpinner.setEnabled(availableStock > 0);
             quantityLabel.setLabelFor(quantitySpinner);
             quantitySpinner.addChangeListener(e -> {
-                cart.setQuantity(singleProduct, (int) quantitySpinner.getValue());
-                refreshOrderSummary();
+            cart.setQuantity(singleProduct, (int) quantitySpinner.getValue());
+            refreshOrderSummary();
             });
             add(quantitySpinner);
         }
@@ -92,9 +92,7 @@ public class ordercheckout extends JFrame implements ActionListener {
         paymentLabel.setBounds(30, 215, 150, 30);
         add(paymentLabel);
 
-        paymentCombo = new JComboBox<>(new String[] {
-            OrderDao.CASH_ON_DELIVERY, OrderDao.ONLINE_PAYMENT
-        });
+        paymentCombo = new JComboBox<>(new String[] {OrderDao.CASH_ON_DELIVERY, OrderDao.ONLINE_PAYMENT});
         paymentLabel.setLabelFor(paymentCombo);
         paymentCombo.setBounds(180, 215, 220, 30);
         add(paymentCombo);
@@ -134,9 +132,11 @@ public class ordercheckout extends JFrame implements ActionListener {
             String customerName = nameField.getText().trim();
             String deliveryAddress = addressField.getText().trim();
             String paymentMethod = (String) paymentCombo.getSelectedItem();
+           
             if (quantitySpinner != null) {
                 try {
                     quantitySpinner.commitEdit();
+                    
                 } catch (ParseException ex) {
                     JOptionPane.showMessageDialog(this, "Enter a quantity within available stock.");
                     return;
@@ -145,31 +145,23 @@ public class ordercheckout extends JFrame implements ActionListener {
 
             if (customerName.isEmpty() || deliveryAddress.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Please enter your name and delivery address.");
+           
             } else if (cart.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "There are no available products to order.");
+            
             } else if (UserSession.getUserId() <= 0) {
                 JOptionPane.showMessageDialog(this, "Please login first.");
+            
             } else {
                 if (CheckoutPage.confirmOrder(this, paymentMethod, cart.getTotalPrice())) {
-                    boolean saved = orderDao.saveOrder(
-                        UserSession.getUserId(),
-                        customerName,
-                        deliveryAddress,
-                        "Not Provided",
-                        paymentMethod,
-                        cart
-                    );
+                    boolean saved = orderDao.saveOrder(UserSession.getUserId(), customerName, deliveryAddress, "Not Provided", paymentMethod, cart);
 
                     if (saved) {
                         UserSession.setDeliveryAddress(deliveryAddress);
-                        JOptionPane.showMessageDialog(
-                            this,
-                            "Order placed successfully!\n" + CheckoutPage.paymentResult(paymentMethod)
-                        );
-
+                        JOptionPane.showMessageDialog(this, "Order placed successfully!\n" + CheckoutPage.paymentResult(paymentMethod));
                         cart.clearCart();
-
                         dispose();
+                        
                     } else {
                         JOptionPane.showMessageDialog(this, "Failed to save your order. Please try again.");
                     }

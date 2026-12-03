@@ -20,8 +20,7 @@ public class sellProduct extends JFrame implements ActionListener {
     private ProductDao dao;
 
     private String[] allCat = {
-        "Electronics", "Kitchen and Living", "Fashion and Apparel", "Home Appliances", "Personal Care", "Groceries and Supermarket", "Hardware", "Hobbies", "Sport and Outdoor"
-    };
+        "Electronics", "Kitchen and Living", "Fashion and Apparel", "Home Appliances", "Personal Care", "Groceries and Supermarket", "Hardware", "Hobbies", "Sport and Outdoor"};
 
     public sellProduct() {
 
@@ -114,7 +113,6 @@ public class sellProduct extends JFrame implements ActionListener {
             return false;
         }
     };
-
         productTable = new JTable(tableModel);
         scrollPane = new JScrollPane(productTable);
         scrollPane.setBounds(30, 280, 820, 380);
@@ -138,10 +136,7 @@ public class sellProduct extends JFrame implements ActionListener {
         List<Product> products = dao.getAllProducts();
 
         for (Product product : products) {
-
-            tableModel.addRow(new Object[]{
-                product.getId(), product.getName(), product.getPrice(), product.getQuantity(), product.getCategory()
-            });
+            tableModel.addRow(new Object[]{product.getId(), product.getName(), product.getPrice(), product.getQuantity(), product.getCategory()});
         }
     }
     
@@ -154,10 +149,7 @@ public class sellProduct extends JFrame implements ActionListener {
     for (Product product : products) {
 
         if (product.getName().toLowerCase().contains(search)) {
-
-            tableModel.addRow(new Object[]{
-                product.getId(), product.getName(), product.getPrice(), product.getQuantity(), product.getCategory()
-            });
+            tableModel.addRow(new Object[]{product.getId(), product.getName(), product.getPrice(), product.getQuantity(), product.getCategory()});
         }
     }
         if (tableModel.getRowCount() == 0) {
@@ -189,6 +181,7 @@ public class sellProduct extends JFrame implements ActionListener {
                 JOptionPane.showMessageDialog(this, "Please fill all fields.", "Error", JOptionPane.ERROR_MESSAGE);
                 
             } else {
+                
                 try {
                     double price = Double.parseDouble(priceText);
                     int quantity = Integer.parseInt(quantityText);

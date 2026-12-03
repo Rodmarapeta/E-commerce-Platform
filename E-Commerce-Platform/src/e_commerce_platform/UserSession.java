@@ -46,7 +46,7 @@ public class UserSession {
     public static Cart getCart() {
         return cart;
     }
-    
+
     public static void setDeliveryAddress(String address) {
         session.put("deliveryAddress", address != null ? address.trim() : "");
     }

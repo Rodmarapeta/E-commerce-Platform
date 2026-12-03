@@ -2,20 +2,20 @@ package e_commerce_platform.ui;
 
 import e_commerce_platform.ProductReview;
 import e_commerce_platform.UserSession;
+import dao.ProductReviewDao;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import dao.ProductReviewDao;
 
 public class MyReviewsPage extends JFrame implements ActionListener {
 
-    private JLabel titleLabel,emptyLabel;
+    private JLabel titleLabel, emptyLabel;
     private JTable reviewsTable;
     private DefaultTableModel model;
     private JScrollPane scrollPane;
-    private JButton backButton,homebtn;
+    private JButton backButton, homebtn;
     private ProductReviewDao reviewDao = new ProductReviewDao();
 
     public MyReviewsPage() {
@@ -66,25 +66,20 @@ public class MyReviewsPage extends JFrame implements ActionListener {
         loadReviews();
     }
 
-    
     public void loadReviews() {
+
         model.setRowCount(0);
-
         int userId = UserSession.getUserId();
-
         List<ProductReview> userReviews = reviewDao.getReviewsByUser(userId);
 
         for (ProductReview review : userReviews) {
             String starsText = "★".repeat(review.getStars()) + " (" + review.getStars() + "/5)";
-            String commentText = (review.getComment() != null && !review.getComment().isEmpty()) ? review.getComment(): "(No comment)";
+            String commentText = (review.getComment() != null && !review.getComment().isEmpty()) ? review.getComment() : "(No comment)";
 
-        model.addRow(new Object[]{
-            review.getProductName(), starsText, commentText
-        });
+            model.addRow(new Object[]{review.getProductName(), starsText, commentText});
+        }
+        emptyLabel.setVisible(userReviews.isEmpty());
     }
-    emptyLabel.setVisible(userReviews.isEmpty());
-}
-
 
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -92,6 +87,7 @@ public class MyReviewsPage extends JFrame implements ActionListener {
             userProfilePage profile = new userProfilePage();
             profile.setVisible(true);
             this.dispose();
+
         } else if (e.getSource() == homebtn) {
             homePage a = new homePage();
             a.setVisible(true);

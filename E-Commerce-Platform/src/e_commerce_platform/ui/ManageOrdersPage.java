@@ -37,9 +37,7 @@ public class ManageOrdersPage extends JFrame implements ActionListener {
         titleLabel.setBounds(30, 25, 400, 50);
         headerPanel.add(titleLabel);
 
-        String[] columns = {
-            "Order ID", "Customer", "Address", "Payment Method", "Total Price", "Order Date", "Order Status", "Payment Status"
-        };
+        String[] columns = {"Order ID", "Customer", "Address", "Payment Method", "Total Price", "Order Date", "Order Status", "Payment Status"};
 
         model = new DefaultTableModel(columns, 0);
 
@@ -84,6 +82,7 @@ public class ManageOrdersPage extends JFrame implements ActionListener {
 
         model.setRowCount(0);
         List<Object[]> orders = orderDao.getAllOrders();
+
         for (Object[] order : orders) {
             model.addRow(order);
         }
@@ -95,12 +94,14 @@ public class ManageOrdersPage extends JFrame implements ActionListener {
             adminPage admin = new adminPage();
             admin.setVisible(true);
             this.dispose();
-        } 
+        }
+
         else if (e.getSource() == viewOrderButton) {
             int selectedRow = ordersTable.getSelectedRow();
+
             if (selectedRow == -1) {
                 JOptionPane.showMessageDialog(this, "Please select an order first.");
-            
+
             } else {
                 JOptionPane.showMessageDialog(this,
                     "Order ID: " + model.getValueAt(selectedRow, 0)
@@ -113,22 +114,23 @@ public class ManageOrdersPage extends JFrame implements ActionListener {
                     + "\nPayment Status: " + model.getValueAt(selectedRow, 7),
                     "Order Details", JOptionPane.INFORMATION_MESSAGE);
             }
-            
-        } else if (e.getSource() == updateStatusButton) {
+        }
+
+        else if (e.getSource() == updateStatusButton) {
             int selectedRow = ordersTable.getSelectedRow();
-            
+
             if (selectedRow == -1) {
                 JOptionPane.showMessageDialog(this, "Please select an order first.");
-            
+
             } else {
                 String[] statuses = {"Pending", "Processing", "Ready to Ship", "Shipped", "Delivered", "Cancelled"};
                 String newStatus = (String) JOptionPane.showInputDialog(this, "Select new order status:", "Update Order Status",
                     JOptionPane.QUESTION_MESSAGE, null, statuses, model.getValueAt(selectedRow, 6));
-                
+
                 if (newStatus != null) {
                     int orderId = Integer.parseInt(model.getValueAt(selectedRow, 0).toString());
                     boolean updated = orderDao.updateOrderStatus(orderId, newStatus);
-                    
+
                     if (updated) {
                         model.setValueAt(newStatus, selectedRow, 6);
                         JOptionPane.showMessageDialog(this, "Order status updated successfully!");
@@ -138,27 +140,29 @@ public class ManageOrdersPage extends JFrame implements ActionListener {
                     }
                 }
             }
-        } else if (e.getSource() == updatePaymentButton) {
+        }
+
+        else if (e.getSource() == updatePaymentButton) {
             int selectedRow = ordersTable.getSelectedRow();
-            
+
             if (selectedRow == -1) {
-                JOptionPane.showMessageDialog(this,"Please select an order first.");
-           
+                JOptionPane.showMessageDialog(this, "Please select an order first.");
+
             } else {
                 String[] paymentStatuses = {"Pending", "Paid"};
-                String newPaymentStatus = (String) JOptionPane.showInputDialog(this, "Select new payment status:", "Update Payment Status",
-                    JOptionPane.QUESTION_MESSAGE, null, paymentStatuses, model.getValueAt(selectedRow, 7));
-               
+                String newPaymentStatus = (String) JOptionPane.showInputDialog(this, "Select new payment status:", "Update Payment Status", JOptionPane.QUESTION_MESSAGE,
+                    null, paymentStatuses, model.getValueAt(selectedRow, 7));
+
                 if (newPaymentStatus != null) {
                     int orderId = Integer.parseInt(model.getValueAt(selectedRow, 0).toString());
-                    boolean updated = orderDao.updatePaymentStatus(orderId,newPaymentStatus);
+                    boolean updated = orderDao.updatePaymentStatus(orderId, newPaymentStatus);
 
                     if (updated) {
                         model.setValueAt(newPaymentStatus, selectedRow, 7);
                         JOptionPane.showMessageDialog(this, "Payment status updated successfully!");
 
                     } else {
-                        JOptionPane.showMessageDialog(this,"Failed to update payment status.");
+                        JOptionPane.showMessageDialog(this, "Failed to update payment status.");
                     }
                 }
             }

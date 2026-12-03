@@ -18,7 +18,7 @@ public class userAccountSettings extends JFrame implements ActionListener {
     private JButton btnSave, btnBack;
 
     public userAccountSettings() {
-        
+
         setTitle("E-Commerce Platform - Account Settings");
         setSize(800, 600);
         setLayout(null);
@@ -76,17 +76,19 @@ public class userAccountSettings extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == btnBack) {
+
             userProfilePage profile = new userProfilePage();
             profile.setVisible(true);
             this.dispose();
-            
+
         } else if (e.getSource() == btnSave) {
+
             String newUsername = txtUsername.getText().trim();
             String newEmail = txtEmail.getText().trim();
             String newPassword = new String(txtNewPassword.getPassword());
             String confirmPassword = new String(txtConfirmPassword.getPassword());
-            int userId = UserSession.getUserId();
 
+            int userId = UserSession.getUserId();
             if (userId <= 0) {
                 JOptionPane.showMessageDialog(this, "Please login first.");
                 return;
@@ -96,7 +98,8 @@ public class userAccountSettings extends JFrame implements ActionListener {
                 JOptionPane.showMessageDialog(this, "Please enter both username and email.", "Input Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            boolean changingPassword = !newPassword.isEmpty() || !confirmPassword.isEmpty();
+
+            boolean changingPassword = !newPassword.isEmpty()|| !confirmPassword.isEmpty();
             String hashedPassword = null;
 
             if (changingPassword) {
@@ -104,13 +107,15 @@ public class userAccountSettings extends JFrame implements ActionListener {
                     JOptionPane.showMessageDialog(this, "Please fill out both new password and confirm password.", "Input Error", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
+
                 if (!newPassword.equals(confirmPassword)) {
                     JOptionPane.showMessageDialog(this, "Passwords do not match.", "Input Error", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
+
                 try {
                     hashedPassword = Encryption.securePassword(newPassword);
-               
+
                 } catch (Exception ex) {
                     JOptionPane.showMessageDialog(this, "Failed to secure password: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
                     return;
@@ -118,8 +123,8 @@ public class userAccountSettings extends JFrame implements ActionListener {
             }
 
             String sql = changingPassword ? "UPDATE users SET username = ?, email = ?, password = ? WHERE id = ?" : "UPDATE users SET username = ?, email = ? WHERE id = ?";
-
             try (Connection conn = DBConnection.getConnection()) {
+
                 if (conn == null) {
                     JOptionPane.showMessageDialog(this, "Database connection failed.");
                     return;
@@ -128,22 +133,24 @@ public class userAccountSettings extends JFrame implements ActionListener {
                 try (PreparedStatement stmt = conn.prepareStatement(sql)) {
                     stmt.setString(1, newUsername);
                     stmt.setString(2, newEmail);
-                   
+
                     if (changingPassword) {
                         stmt.setString(3, hashedPassword);
                         stmt.setInt(4, userId);
-                    
+
                     } else {
                         stmt.setInt(3, userId);
                     }
 
                     int updated = stmt.executeUpdate();
+
                     if (updated > 0) {
+
                         UserSession.setUser(userId, newUsername, newEmail, UserSession.getRole());
                         txtNewPassword.setText("");
                         txtConfirmPassword.setText("");
                         JOptionPane.showMessageDialog(this, "Account details updated successfully!");
-                  
+
                     } else {
                         JOptionPane.showMessageDialog(this, "Unable to update account details.");
                     }
