@@ -1,18 +1,20 @@
 package e_commerce_platform.ui;
 
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+import e_commerce_platform.ProductReview;
+import e_commerce_platform.UserSession;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 public class MyReviewsPage extends JFrame implements ActionListener {
 
-    private JPanel headerPanel;
-    private JLabel titleLabel;
+    private JLabel titleLabel,emptyLabel;
     private JTable reviewsTable;
+    private DefaultTableModel model;
     private JScrollPane scrollPane;
-    private JButton backButton;
-    private JButton writeReviewButton;
+    private JButton backButton,homebtn;
 
     public MyReviewsPage() {
 
@@ -22,55 +24,80 @@ public class MyReviewsPage extends JFrame implements ActionListener {
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
-        
-        headerPanel = new JPanel();
-        headerPanel.setBounds(0, 0, 1000, 100);
-        headerPanel.setLayout(null);
-        add(headerPanel);
-        
+
         titleLabel = new JLabel("My Reviews");
         titleLabel.setFont(new Font("Arial", Font.BOLD, 28));
         titleLabel.setBounds(30, 25, 300, 50);
-        headerPanel.add(titleLabel);
+        add(titleLabel);
 
-        String[] columns = {"Product Name","Rating","Your Review"};
+        String[] columns = {"Product Name", "Rating", "Your Review"};
 
-        DefaultTableModel model = new DefaultTableModel(columns, 0);
+        model = new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
         reviewsTable = new JTable(model);
         reviewsTable.setFont(new Font("Arial", Font.PLAIN, 14));
         reviewsTable.setRowHeight(30);
-        reviewsTable.getTableHeader().setFont(
-        new Font("Arial", Font.BOLD, 14)
-        );
 
         scrollPane = new JScrollPane(reviewsTable);
         scrollPane.setBounds(30, 140, 920, 350);
         add(scrollPane);
 
-        JLabel emptyLabel = new JLabel("You have not submitted any reviews yet.");
-        emptyLabel.setFont(new Font("Arial", Font.PLAIN, 15));
+        emptyLabel = new JLabel("You have not submitted any reviews yet.");
         emptyLabel.setBounds(30, 500, 500, 30);
         add(emptyLabel);
 
         backButton = new JButton("Back to Profile");
-        backButton.setBounds(30, 550, 160, 40);
+        backButton.setBounds(780, 30, 160, 40);
         backButton.addActionListener(this);
         add(backButton);
 
-        writeReviewButton = new JButton("Write a Review");
-        writeReviewButton.setBounds(780, 550, 170, 40);
-        writeReviewButton.addActionListener(this);
-        add(writeReviewButton);
+        homebtn = new JButton("back to Home");
+        homebtn.setBounds(780, 80, 170, 40);
+        homebtn.addActionListener(this);
+        add(homebtn);
+
+        loadReviews();
     }
-    
+
+    public void loadReviews() {
+        model.setRowCount(0);
+
+        String currentUser = UserSession.getUsername();
+        List<ProductReview> userReviews = (currentUser != null && !currentUser.trim().isEmpty())
+                ? ProductReview.getReviewsByUser(currentUser.trim())
+                : ProductReview.getAllReviews();
+
+        for (ProductReview review : userReviews) {
+            String starsText = "★".repeat(review.getStars()) + " (" + review.getStars() + "/5)";
+            String commentText = (review.getComment() != null && !review.getComment().isEmpty())
+                    ? review.getComment()
+                    : "(No comment)";
+
+            model.addRow(new Object[]{
+                review.getProductName(),
+                starsText,
+                commentText
+            });
+        }
+
+        emptyLabel.setVisible(userReviews.isEmpty());
+    }
+
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == backButton) {
             userProfilePage profile = new userProfilePage();
             profile.setVisible(true);
             this.dispose();
-        } else if (e.getSource() == writeReviewButton) {
-            JOptionPane.showMessageDialog(this,"It is not yet available.");
+        } else if (e.getSource() == homebtn) {
+            homePage a = new homePage();
+            a.setVisible(true);
+            this.dispose();
         }
     }
 }

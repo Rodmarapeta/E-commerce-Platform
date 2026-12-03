@@ -90,12 +90,12 @@ public class adminPage extends JFrame implements ActionListener {
            dispose();
 
         } else if (e.getSource() == logoutButton) {
-            int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION);
+           int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION);
 
         if (confirm == JOptionPane.YES_OPTION) {
-            loginPage login = new loginPage();
-            login.setVisible(true);
-            dispose();
+           loginPage login = new loginPage();
+           login.setVisible(true);
+           dispose();
        }
      }
    }   

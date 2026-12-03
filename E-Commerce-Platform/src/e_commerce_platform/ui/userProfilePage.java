@@ -5,6 +5,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import e_commerce_platform.UserSession;
 import e_commerce_platform.ui.loginPage;
+import e_commerce_platform.Cart;
 import dao.OrderHistoryDao;
 import java.util.List;
 
@@ -13,10 +14,16 @@ public class userProfilePage extends JFrame implements ActionListener{
     private JLabel nameLabel, emailLabel;
     private OrderHistoryDao orderHistoryDao;
     private JButton backButton, cartButton, orderButton, reviewsButton, shopButton, addressButton, accountButton, logoutButton;
-//    public ShoppingCart cart; 
-
+    private Cart cart;
+    
     public userProfilePage() {
-
+        this(new Cart());
+    }
+    
+    public userProfilePage(Cart cart) {
+        
+        this.cart = (cart != null) ? cart : new Cart();
+        
         setTitle("Profile Page");
         setSize(800, 800);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -71,6 +78,8 @@ public class userProfilePage extends JFrame implements ActionListener{
         orderButton.addActionListener(this);
         reviewsButton.addActionListener(this);
         logoutButton.addActionListener(this);
+        accountButton.addActionListener(this);
+        addressButton.addActionListener(this);
     }
 
     @Override
@@ -79,13 +88,13 @@ public class userProfilePage extends JFrame implements ActionListener{
         if (e.getSource()== backButton){
             homePage home = new homePage();
             home.setVisible(true);
-            this.dispose();
-        }
-        else if (e.getSource() == cartButton) {
-//            ShoppingCartPage n = new ShoppingCartPage(cart);
-//            n.setVisible(true);
-//            this.dispose();        
+            this.dispose();  
         } 
+        else if (e.getSource() == cartButton) {
+            ShoppingCartPage n = new ShoppingCartPage(cart);
+            n.setVisible(true);
+            this.dispose(); 
+        }
         else if (e.getSource() == orderButton) {
             List<String> orders = orderHistoryDao.getOrderHistory(UserSession.getUserId());
             if (orders.isEmpty()) {
@@ -123,6 +132,16 @@ public class userProfilePage extends JFrame implements ActionListener{
             MyReviewsPage reviews = new MyReviewsPage();
             reviews.setVisible(true);
             this.dispose();
-        }        
+        } 
+        else if (e.getSource() == addressButton) {
+            deliveryAddress addressPage = new deliveryAddress();
+            addressPage.setVisible(true);
+            this.dispose();
+        }
+        else if (e.getSource() == accountButton) {
+            userAccountSettings accountSettings = new userAccountSettings();
+            accountSettings.setVisible(true);
+            this.dispose();
+        }
     }
 }

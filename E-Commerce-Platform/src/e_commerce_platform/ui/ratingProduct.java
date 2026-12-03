@@ -1,56 +1,175 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package e_commerce_platform.ui;
 
+import e_commerce_platform.Product;
 import e_commerce_platform.ProductReview;
+import e_commerce_platform.UserSession;
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.*;
 
+public class ratingProduct extends JFrame implements ActionListener {
 
-public class ratingProduct extends JFrame implements ActionListener{
-    
-    JButton rateButton;
-    JLabel lbl1,productJLabel, productpriceJLabel,productquantityJLabel,productCategoryJLabel;
-    JTextArea reviewtxt;
-    
-    public ratingProduct (){
-        
-        setSize(800,800);
-        setTitle("Rating product");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+    private Product product;
+    private JLabel ratingLabelToUpdate,lblSelectStars, lblSelectedValue,
+            lblComment,lblTitle, lblProductName, lblProductPrice, lblProductCategory, lblProductStock;
+    private int selectedStars = 0;
+    private JButton[] starButtons = new JButton[5];
+    private JTextArea txtComment;
+    private JScrollPane scrollComment;
+    private JButton btnSubmit, btnCancel,btnback;
+
+    public ratingProduct(Product product) {
+        this(product, null);
+    }
+
+    public ratingProduct(Product product, JLabel ratingLabelToUpdate) {
+        this.product = product;
+        this.ratingLabelToUpdate = ratingLabelToUpdate;
+
+        setTitle("Rate Product");
+        setSize(800, 800);
+        setLayout(null);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
         setResizable(false);
+
+        lblTitle = new JLabel("Rate Product");
+        lblTitle.setBounds(50, 30, 400, 45);
+        add(lblTitle);
         
+        btnback = new JButton("Back");
+        btnback.setBounds(650, 30, 100, 45);
+        add(btnback);
+
+        String name = (product != null) ? product.getName() : "Sample Product";
+        String price = (product != null) ? String.format("₱%,.2f", product.getPrice()) : "₱0.00";
+        String category = (product != null) ? product.getCategory() : "General";
+        int stock = (product != null) ? product.getQuantity() : 0;
+
+        lblProductName = new JLabel("Product: " + name);
+        lblProductName.setBounds(50, 100, 680, 30);
+        add(lblProductName);
+
+        lblProductPrice = new JLabel("Price: " + price);
+        lblProductPrice.setBounds(50, 140, 320, 25);
+        add(lblProductPrice);
+
+        lblProductCategory = new JLabel("Category: " + category);
+        lblProductCategory.setBounds(50, 175, 450, 25);
+        add(lblProductCategory);
+
+        lblProductStock = new JLabel("Available Stock: " + stock);
+        lblProductStock.setBounds(50, 210, 320, 25);
+        add(lblProductStock);
+
+        lblSelectStars = new JLabel("Select Rating (1 to 5 Stars):");
+        lblSelectStars.setBounds(50, 270, 350, 30);
+        add(lblSelectStars);
+
+        for (int i = 0; i < 5; i++) {
+            final int starValue = i + 1;
+            starButtons[i] = new JButton("★ " + starValue);
+            starButtons[i].setFont(new Font("Arial", Font.BOLD, 16));
+            starButtons[i].setBounds(50 + (i * 115), 315, 100, 45);
+            starButtons[i].setBackground(Color.WHITE);
+            starButtons[i].addActionListener(e -> selectStars(starValue));
+            add(starButtons[i]);
+        }
+
+        lblSelectedValue = new JLabel("Selected: None");
+        lblSelectedValue.setBounds(50, 370, 300, 25);
+        add(lblSelectedValue);
+
+        lblComment = new JLabel("Write a Review (Optional):");
+        lblComment.setBounds(50, 420, 350, 30);
+        add(lblComment);
+
+        txtComment = new JTextArea();
+        txtComment.setLineWrap(true);
+        txtComment.setWrapStyleWord(true);
+
+        scrollComment = new JScrollPane(txtComment);
+        scrollComment.setBounds(50, 460, 680, 170);
+        add(scrollComment);
+
+        btnCancel = new JButton("Cancel");
+        btnCancel.setBounds(410, 665, 145, 45);
+        add(btnCancel);
+
+        btnSubmit = new JButton("Submit Review");
+        btnSubmit.setBounds(575, 665, 155, 45);
+        add(btnSubmit);
         
-        lbl1 = new JLabel("Rate product" + getName());
-        lbl1.setBounds(30, 30, 600, 50);
-        add(lbl1);
-        
-        
-        
-        
-    }    
-    
+        btnback.addActionListener(this);
+        btnCancel.addActionListener(this);
+        btnSubmit.addActionListener(this);
+    }
+
+    private void selectStars(int stars) {
+        selectedStars = stars;
+        lblSelectedValue.setText("Selected: " + stars + (stars == 1 ? " Star" : " Stars"));
+
+        for (int i = 0; i < 5; i++) {
+            if (i < stars) {
+                starButtons[i].setBackground(new Color(255, 215, 0));
+            } else {
+                starButtons[i].setBackground(Color.WHITE);
+            }
+        }
+    }
+
     @Override
     public void actionPerformed(ActionEvent e) {
-        
-        
-        String[] ratings = {"1", "2", "3", "4", "5"};
-        String selectedRating = (String) 
-        JOptionPane.showInputDialog(this, "Select Your Rating (1-5 Stars):", 
-        "Rate Product", JOptionPane.QUESTION_MESSAGE, null, ratings, ratings[4]);
-
-            if (selectedRating != null) {
-                int stars = Integer.parseInt(selectedRating);
-
-                
+        if (e.getSource() == btnCancel) {
+            dispose();
+        } else if (e.getSource() == btnSubmit) {
+            if (selectedStars < 1 || selectedStars > 5) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a star rating from 1 to 5.",
+                    "Rating Required",
+                    JOptionPane.WARNING_MESSAGE
+                );
+                return;
             }
-    }
-    
-    public static void main(String[] args) {
-        ratingProduct a = new ratingProduct();
-        a.setVisible(true);
+
+            if (product == null) {
+                JOptionPane.showMessageDialog(this, "No product selected to rate.");
+                return;
+            }
+
+            String reviewer = (UserSession.getUsername() != null && !UserSession.getUsername().isEmpty())
+                    ? UserSession.getUsername()
+                    : "User";
+            String comment = txtComment.getText().trim();
+
+            ProductReview review = new ProductReview(
+                product.getId(),
+                product.getName(),
+                reviewer,
+                selectedStars,
+                comment
+            );
+            ProductReview.addReview(review);
+
+            if (ratingLabelToUpdate != null) {
+                double newAverage = ProductReview.getAverageRating(product.getId());
+                int newCount = ProductReview.getReviewCount(product.getId());
+                ratingLabelToUpdate.setText(String.format("★ %.1f (%d reviews)", newAverage, newCount));
+            }
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Thank you! Your review for " + product.getName() + " has been added to My Reviews."
+            );
+            dispose();
+        }
+        if (e.getSource()== btnback){
+            homePage a = new homePage();
+            a.setVisible(true);
+            this.dispose();
+        }
     }
 }
