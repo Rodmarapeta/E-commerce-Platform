@@ -1,3 +1,17 @@
+# NetBeans
 /E-Commerce-Platform/nbproject/private/
 /E-Commerce-Platform/build/
 /E-Commerce-Platform/dist/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Compiled Java files
+*.class
+out/
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
