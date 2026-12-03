@@ -3,6 +3,7 @@ package e_commerce_platform.ui;
 import e_commerce_platform.Cart;
 import e_commerce_platform.Product;
 import e_commerce_platform.UserSession;
+
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -46,7 +47,7 @@ public class CheckoutPage extends JFrame implements ActionListener {
         addressLabel.setBounds(30, 150, 150, 30);
         add(addressLabel);
 
-        addressField = new JTextField();
+        addressField = new JTextField(UserSession.getDeliveryAddress());
         addressField.setBounds(180, 150, 350, 30);
         add(addressField);
 

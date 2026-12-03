@@ -42,6 +42,15 @@ public class UserSession {
         return getUserId() > 0;
     }
 
+    public static void setDeliveryAddress(String address) {
+        session.put("deliveryAddress", address != null ? address.trim() : "");
+    }
+
+    public static String getDeliveryAddress() {
+        Object addr = session.get("deliveryAddress");
+        return addr != null ? addr.toString() : "";
+    }
+
     public static void clearSession() {
         session.clear();
     }
