@@ -81,7 +81,7 @@ public void actionPerformed(ActionEvent e) {
 
         UserSession.clearSession();
 
-        String query = "SELECT id, username, email, password, role FROM users WHERE email = ?";
+        String query = "SELECT id, username, email, password, role, delivery_address FROM users WHERE email = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pst = conn.prepareStatement(query)) {
@@ -115,6 +115,7 @@ public void actionPerformed(ActionEvent e) {
                         } else if (role.trim().equalsIgnoreCase("USER")) {
 
                             UserSession.setUser(userId, username, userEmail, "USER");
+                            UserSession.setDeliveryAddress(rs.getString("delivery_address"));
                             JOptionPane.showMessageDialog(this, "Login Successful!");
 
                             homePage home = new homePage();

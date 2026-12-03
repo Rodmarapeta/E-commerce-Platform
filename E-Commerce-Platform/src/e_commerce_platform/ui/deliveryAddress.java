@@ -1,9 +1,13 @@
 package e_commerce_platform.ui;
 
+import e_commerce_platform.DBConnection;
 import e_commerce_platform.UserSession;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import javax.swing.*;
 
 public class deliveryAddress extends JFrame implements ActionListener {
@@ -69,6 +73,37 @@ public class deliveryAddress extends JFrame implements ActionListener {
 
                 return;
             }
+            if (address.codePointCount(0, address.length()) > 255) {
+                JOptionPane.showMessageDialog(this, "Please use 255 characters or fewer.", "Input Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            int userId = UserSession.getUserId();
+            if (userId <= 0) {
+                JOptionPane.showMessageDialog(this, "Please log in to save a delivery address.");
+                return;
+            }
+
+            String sql = "UPDATE users SET delivery_address = ? WHERE id = ?";
+            try (Connection conn = DBConnection.getConnection()) {
+                if (conn == null) {
+                    JOptionPane.showMessageDialog(this, "Database connection failed.");
+                    return;
+                }
+
+                try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                    stmt.setString(1, address);
+                    stmt.setInt(2, userId);
+                    if (stmt.executeUpdate() == 0) {
+                        JOptionPane.showMessageDialog(this, "Unable to update your delivery address.");
+                        return;
+                    }
+                }
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Could not save your delivery address. Please try again.", "Database Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
             UserSession.setDeliveryAddress(address);
             lblCurrentAddress.setText("Saved Address: " + address);
             JOptionPane.showMessageDialog(this, "Delivery address saved!");

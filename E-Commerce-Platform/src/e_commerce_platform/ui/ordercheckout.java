@@ -157,7 +157,6 @@ public class ordercheckout extends JFrame implements ActionListener {
                     boolean saved = orderDao.saveOrder(UserSession.getUserId(), customerName, deliveryAddress, "Not Provided", paymentMethod, cart);
 
                     if (saved) {
-                        UserSession.setDeliveryAddress(deliveryAddress);
                         JOptionPane.showMessageDialog(this, "Order placed successfully!\n" + CheckoutPage.paymentResult(paymentMethod));
                         cart.clearCart();
                         dispose();
