@@ -9,10 +9,10 @@ import e_commerce_platform.Product;
 
 public class ShoppingCartPage extends JFrame implements ActionListener {
 
-    private Cart cart;
-    private JPanel cartPanel, itemsPanel, row;
-    private JButton backbtn, continueButton, checkoutButton, removeButton;
-    private JLabel titleLabel, productLabel, priceLabel, quantityLabel, subtotalLabel, emptyCartLabel, totalLabel, name, price, quantity, subtotal;
+    private final Cart cart;
+    private JPanel cartPanel, itemsPanel;
+    private JButton backbtn, continueButton, checkoutButton;
+    private JLabel titleLabel, productLabel, priceLabel, quantityLabel, subtotalLabel, emptyCartLabel, totalLabel;
 
     public ShoppingCartPage(Cart cart) {
         this.cart = cart;
@@ -35,8 +35,7 @@ public class ShoppingCartPage extends JFrame implements ActionListener {
         cartPanel = new JPanel();
         cartPanel.setLayout(null);
         cartPanel.setBounds(30, 100, 920, 350);
-        cartPanel.setBorder(
-        BorderFactory.createTitledBorder("Your Cart Items"));
+        cartPanel.setBorder(BorderFactory.createTitledBorder("Your Cart Items"));
         add(cartPanel);
 
         productLabel = new JLabel("Product");
@@ -92,47 +91,65 @@ public class ShoppingCartPage extends JFrame implements ActionListener {
         itemsPanel.removeAll();
         if (cart.isEmpty()) {
             emptyCartLabel.setVisible(true);
+        
         } else {
             emptyCartLabel.setVisible(false);
-            for (Product product : cart.getCartProducts()) {
+            for (Cart.Item item : cart.getItems()) {
+                Product product = item.product();
 
-                row = new JPanel(null);
+                JPanel row = new JPanel(null);
                 row.setPreferredSize(new Dimension(860, 40));
                 row.setMinimumSize(new Dimension(860, 40));
                 row.setMaximumSize(new Dimension(860, 40));
 
-                name = new JLabel(product.getName());
+                JLabel name = new JLabel(product.getName());
                 name.setBounds(15, 5, 300, 30);
                 row.add(name);
 
-                price = new JLabel(
+                JLabel price = new JLabel(
                 String.format("PHP %.2f", product.getPrice()));
                 price.setBounds(335, 5, 130, 30);
                 row.add(price);
 
-                quantity = new JLabel("1");
+                JSpinner quantity = new JSpinner(new SpinnerNumberModel(item.quantity(), 1, product.getQuantity(), 1));
+                quantity.getAccessibleContext().setAccessibleName("Quantity for " + product.getName());
                 quantity.setBounds(485, 5, 100, 30);
                 row.add(quantity);
 
-                subtotal = new JLabel(
-                String.format("PHP %.2f", product.getPrice()));
+                JLabel subtotal = new JLabel(String.format("PHP %.2f", item.subtotal()));
                 subtotal.setBounds(635, 5, 130, 30);
                 row.add(subtotal);
 
-                removeButton = new JButton("Remove");
+                quantity.addChangeListener(event -> {
+                    int selectedQuantity = (int) quantity.getValue();
+                   
+                    if (cart.setQuantity(product, selectedQuantity)) {
+                        subtotal.setText(String.format("PHP %.2f", product.getPrice() * selectedQuantity));
+                        updateTotal();
+                   
+                    } else {
+                        displayCartItems();
+                    }
+                });
+
+                JButton removeButton = new JButton("Remove");
                 removeButton.setBounds(780, 5, 75, 30);
                 row.add(removeButton);
 
-                removeButton.addActionListener(this);
+                removeButton.addActionListener(event -> {
+                    cart.removeProduct(product);
+                    displayCartItems();
+                });
                 itemsPanel.add(row);
             }
         }
-
-        totalLabel.setText(
-        String.format("Total: PHP %.2f", cart.getTotalPrice()));
-
+        updateTotal();
         itemsPanel.revalidate();
         itemsPanel.repaint();
+    }
+
+    private void updateTotal() {
+        totalLabel.setText(String.format("Total: PHP %.2f", cart.getTotalPrice()));
     }
 
     @Override
@@ -145,21 +162,11 @@ public class ShoppingCartPage extends JFrame implements ActionListener {
         } else if (e.getSource() == checkoutButton) {
             if (cart.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Your cart is empty. Please add products first.");
+            
             } else {
-             CheckoutPage checkout = new CheckoutPage(cart);
-             checkout.setVisible(true);
-             dispose();
-            }
-
-        } else if (e.getSource() instanceof JButton) {
-            JButton clickedButton = (JButton) e.getSource();
-            if (clickedButton.getText().equals("Remove")) {
-                int rowIndex = itemsPanel.getComponentZOrder((JPanel) clickedButton.getParent());
-
-                if (rowIndex >= 0) {
-                    cart.removeProduct(cart.getCartProducts().get(rowIndex));
-                    displayCartItems();
-                }
+                CheckoutPage checkout = new CheckoutPage(cart);
+                checkout.setVisible(true);
+                dispose();
             }
         }
     }

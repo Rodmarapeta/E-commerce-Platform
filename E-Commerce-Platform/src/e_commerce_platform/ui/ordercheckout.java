@@ -7,6 +7,7 @@ import e_commerce_platform.UserSession;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.text.ParseException;
 import javax.swing.*;
 
 public class ordercheckout extends JFrame implements ActionListener {
@@ -17,26 +18,23 @@ public class ordercheckout extends JFrame implements ActionListener {
     private JComboBox<String> paymentCombo;
     private JTextArea orderArea;
     private JButton placeOrderButton;
-
-    private Cart cart;
-    private Product singleProduct;
-    private OrderDao orderDao;
+    private final Cart cart;
+    private final Product singleProduct;
+    private final OrderDao orderDao;
 
     public ordercheckout(Product selectedProduct) {
-        this.singleProduct = selectedProduct;
-        this.cart = new Cart();
-        if (selectedProduct != null) {
-            this.cart.addProduct(selectedProduct);
-        }
-        this.orderDao = new OrderDao();
-        initComponents();
-        refreshOrderSummary();
+        this(new Cart(), selectedProduct);
     }
 
     public ordercheckout(Cart cart) {
+        this(cart, null);
+    }
+
+    private ordercheckout(Cart cart, Product selectedProduct) {
         this.cart = (cart != null) ? cart : new Cart();
-        if (!this.cart.isEmpty() && this.cart.getCartProducts().size() == 1) {
-            this.singleProduct = this.cart.getCartProducts().get(0);
+        this.singleProduct = selectedProduct;
+        if (selectedProduct != null) {
+        this.cart.addProduct(selectedProduct);
         }
         this.orderDao = new OrderDao();
         initComponents();
@@ -44,6 +42,7 @@ public class ordercheckout extends JFrame implements ActionListener {
     }
 
     private void initComponents() {
+        
         setTitle("Order Checkout");
         setSize(600, 610);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -72,27 +71,29 @@ public class ordercheckout extends JFrame implements ActionListener {
         addressField.setBounds(180, 125, 350, 30);
         add(addressField);
 
-        quantityLabel = new JLabel("Quantity:");
-        quantityLabel.setBounds(30, 170, 150, 30);
-        add(quantityLabel);
+        if (singleProduct != null) {
+            quantityLabel = new JLabel("Quantity:");
+            quantityLabel.setBounds(30, 170, 150, 30);
+            add(quantityLabel);
 
-        SpinnerNumberModel qtyModel = new SpinnerNumberModel(1, 1, 100, 1);
-        quantitySpinner = new JSpinner(qtyModel);
-        quantitySpinner.setBounds(180, 170, 100, 30);
-        quantitySpinner.addChangeListener(e -> refreshOrderSummary());
-        add(quantitySpinner);
+            int availableStock = singleProduct.getQuantity();
+            quantitySpinner = new JSpinner(new SpinnerNumberModel(1, 1, Math.max(1, availableStock), 1));
+            quantitySpinner.setBounds(180, 170, 100, 30);
+            quantitySpinner.setEnabled(availableStock > 0);
+            quantityLabel.setLabelFor(quantitySpinner);
+            quantitySpinner.addChangeListener(e -> {
+            cart.setQuantity(singleProduct, (int) quantitySpinner.getValue());
+            refreshOrderSummary();
+            });
+            add(quantitySpinner);
+        }
 
         paymentLabel = new JLabel("Payment Method:");
         paymentLabel.setBounds(30, 215, 150, 30);
         add(paymentLabel);
 
-        String[] paymentMethods = {
-            "Cash on Delivery",
-            "GCash / E-Wallet",
-            "Bank Transfer",
-            "Credit / Debit Card"
-        };
-        paymentCombo = new JComboBox<>(paymentMethods);
+        paymentCombo = new JComboBox<>(new String[] {OrderDao.CASH_ON_DELIVERY, OrderDao.ONLINE_PAYMENT});
+        paymentLabel.setLabelFor(paymentCombo);
         paymentCombo.setBounds(180, 215, 220, 30);
         add(paymentCombo);
 
@@ -104,8 +105,9 @@ public class ordercheckout extends JFrame implements ActionListener {
         orderArea = new JTextArea();
         orderArea.setEditable(false);
         orderArea.setFont(new Font("Arial", Font.PLAIN, 14));
-        orderArea.setBounds(30, 295, 500, 110);
-        add(orderArea);
+        JScrollPane orderScroll = new JScrollPane(orderArea);
+        orderScroll.setBounds(30, 295, 500, 110);
+        add(orderScroll);
 
         totalLabel = new JLabel("Total: PHP 0.00");
         totalLabel.setFont(new Font("Arial", Font.BOLD, 18));
@@ -118,43 +120,9 @@ public class ordercheckout extends JFrame implements ActionListener {
         add(placeOrderButton);
     }
 
-    private int getSelectedQuantity() {
-        return (Integer) quantitySpinner.getValue();
-    }
-
-    private double getComputedTotal() {
-        int qty = getSelectedQuantity();
-        if (singleProduct != null) {
-            return singleProduct.getPrice() * qty;
-        }
-        return cart.getTotalPrice() * qty;
-    }
-
     private void refreshOrderSummary() {
-        orderArea.setText("");
-        int qty = getSelectedQuantity();
-
-        if (singleProduct != null) {
-            double lineTotal = singleProduct.getPrice() * qty;
-            orderArea.append(
-                singleProduct.getName()
-                + " | Unit: PHP " + String.format("%.2f", singleProduct.getPrice())
-                + " | Qty: " + qty
-                + " | Subtotal: PHP " + String.format("%.2f", lineTotal) + "\n"
-            );
-        } else {
-            for (Product product : cart.getCartProducts()) {
-                double lineTotal = product.getPrice() * qty;
-                orderArea.append(
-                    product.getName()
-                    + " | Unit: PHP " + String.format("%.2f", product.getPrice())
-                    + " | Qty: " + qty
-                    + " | Subtotal: PHP " + String.format("%.2f", lineTotal) + "\n"
-                );
-            }
-        }
-
-        totalLabel.setText("Total: PHP " + String.format("%.2f", getComputedTotal()));
+        CheckoutPage.showOrderSummary(orderArea, cart);
+        totalLabel.setText("Total: PHP " + String.format("%.2f", cart.getTotalPrice()));
     }
 
     @Override
@@ -164,52 +132,35 @@ public class ordercheckout extends JFrame implements ActionListener {
             String customerName = nameField.getText().trim();
             String deliveryAddress = addressField.getText().trim();
             String paymentMethod = (String) paymentCombo.getSelectedItem();
-            int qty = getSelectedQuantity();
-            double total = getComputedTotal();
+           
+            if (quantitySpinner != null) {
+                try {
+                    quantitySpinner.commitEdit();
+                    
+                } catch (ParseException ex) {
+                    JOptionPane.showMessageDialog(this, "Enter a quantity within available stock.");
+                    return;
+                }
+            }
 
             if (customerName.isEmpty() || deliveryAddress.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Please enter your name and delivery address.");
-            } else if (cart.isEmpty() && singleProduct == null) {
-                JOptionPane.showMessageDialog(this, "No product selected. Please choose a product first.");
+           
+            } else if (cart.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "There are no available products to order.");
+            
             } else if (UserSession.getUserId() <= 0) {
                 JOptionPane.showMessageDialog(this, "Please login first.");
+            
             } else {
-                int confirm = JOptionPane.showConfirmDialog(
-                    this,
-                    "Confirm order for " + qty + " item(s)\n"
-                    + "Payment Method: " + paymentMethod + "\n"
-                    + "Deliver To: " + deliveryAddress + "\n"
-                    + "Total: PHP " + String.format("%.2f", total) + "?",
-                    "Confirm Order",
-                    JOptionPane.YES_NO_OPTION
-                );
-
-                if (confirm == JOptionPane.YES_OPTION) {
-                    boolean saved = orderDao.saveOrder(
-                        UserSession.getUserId(),
-                        customerName,
-                        deliveryAddress,
-                        "Qty: " + qty,
-                        paymentMethod,
-                        cart
-                    );
+                if (CheckoutPage.confirmOrder(this, paymentMethod, cart.getTotalPrice())) {
+                    boolean saved = orderDao.saveOrder(UserSession.getUserId(), customerName, deliveryAddress, "Not Provided", paymentMethod, cart);
 
                     if (saved) {
-                        JOptionPane.showMessageDialog(
-                            this,
-                            "Order placed successfully!\n"
-                            + "Customer: " + customerName
-                            + "\nDelivery Address: " + deliveryAddress
-                            + "\nQuantity: " + qty
-                            + "\nPayment Method: " + paymentMethod
-                            + "\nTotal: PHP " + String.format("%.2f", total)
-                        );
-
+                        JOptionPane.showMessageDialog(this, "Order placed successfully!\n" + CheckoutPage.paymentResult(paymentMethod));
                         cart.clearCart();
-
-                        homePage home = new homePage();
-                        home.setVisible(true);
                         dispose();
+                        
                     } else {
                         JOptionPane.showMessageDialog(this, "Failed to save your order. Please try again.");
                     }

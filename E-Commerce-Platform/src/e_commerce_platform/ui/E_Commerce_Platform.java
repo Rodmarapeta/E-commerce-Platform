@@ -8,16 +8,7 @@ public class E_Commerce_Platform {
 
     public static void main(String[] args) {
 
-        DBConnection.createDatabase();
-        DBConnection.createTables();
-        DBConnection.addPaymentStatusColumn();
-
-        try {
-            DBConnection.defaultadmin();
-        } catch (Exception ex) {
-            System.out.println("Failed to create default admin!");
-            ex.printStackTrace();
-        }
+        DBConnection.initializeDatabase();
 
         Connection c = DBConnection.getConnection();
 

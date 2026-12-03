@@ -1,41 +1,52 @@
 package e_commerce_platform;
 
-import e_commerce_platform.Product;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Cart {
-    private final List<Product> cartProducts = new ArrayList<>();
+    private final Map<Integer, Item> items = new LinkedHashMap<>();
 
-    public void addProduct(Product product) {
-        if (product != null) {
-            cartProducts.add(product);
+    public record Item(Product product, int quantity) {
+        public double subtotal() {
+        return product.getPrice() * quantity;
         }
+    }
+
+    public boolean addProduct(Product product) {
+        if (product == null) {
+        return false;
+    }
+        Item item = items.get(product.getId());
+        int quantity = item == null ? 0 : item.quantity();
+        return quantity < product.getQuantity() && setQuantity(product, quantity + 1);
+    }
+
+    public boolean setQuantity(Product product, int quantity) {
+        if (quantity < 1 || quantity > product.getQuantity()) {
+            return false;
+        }
+        items.put(product.getId(), new Item(product, quantity));
+        return true;
     }
 
     public void removeProduct(Product product) {
-        cartProducts.remove(product);
+        items.remove(product.getId());
     }
 
-    public List<Product> getCartProducts() {
-        return new ArrayList<>(cartProducts);
+    public List<Item> getItems() {
+        return List.copyOf(items.values());
     }
 
     public double getTotalPrice() {
-        double total = 0.0;
-
-        for (Product product : cartProducts) {
-            total += product.getPrice();
-        }
-
-        return total;
+        return items.values().stream().mapToDouble(Item::subtotal).sum();
     }
 
     public boolean isEmpty() {
-        return cartProducts.isEmpty();
+        return items.isEmpty();
     }
 
-        public void clearCart() {
-        cartProducts.clear();
+    public void clearCart() {
+        items.clear();
     }
 }

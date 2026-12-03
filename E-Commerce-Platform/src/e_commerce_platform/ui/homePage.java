@@ -2,43 +2,36 @@ package e_commerce_platform.ui;
 
 import e_commerce_platform.Cart;
 import e_commerce_platform.Product;
-import e_commerce_platform.ProductReview;
+import e_commerce_platform.UserSession;
 import dao.ProductDao;
-
+import dao.ProductReviewDao;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Collections;
 import java.util.Comparator;
-
+import java.util.HashMap;
+import java.util.Map;
 
 public class homePage extends JFrame implements ActionListener {
 
-    private JLabel shippingLabel, returnLabel, warrantyLabel, storeLabel, categoryLabel;
-    private JPanel upperPanel, mainPanel, categoryPanel, productPanel;
-    private JButton myAccountButton, cartButton, supportButton, trackOrderButton, searchButton, backButton, homeButton, 
-            shopButton, electronicsButton, kitchenButton, fashionButton, applianceButton;
+    private JLabel shippingLabel, returnLabel, warrantyLabel, storeLabel, categoryLabel, productName, productPrice, productCategory, ratingLabel;
+    private JPanel upperPanel, mainPanel, categoryPanel, productPanel, panel;
+    private JButton myAccountButton, cartButton, supportButton, trackOrderButton, searchButton, backButton, homeButton, electronicsButton, kitchenButton, 
+            fashionButton, applianceButton, personalCareButton, groceriesButton, hardwareButton, hobbiesButton, sportButton, rateButton, addCartButton, orderButton;
     private JComboBox<String> comboBox, sortComboBox;
     private JTextField searchProduct;
     private List<Product> originalProducts = new ArrayList<>();
     private List<Product> allProducts = new ArrayList<>();
-    Cart cart= new Cart();
+    private ProductReviewDao reviewDao = new ProductReviewDao();
+    private final Cart cart = UserSession.getCart();
 
-    private final String[] allCat = {
-            "All Categories",
-            "Electronics",
-            "Kitchen and Living",
-            "Fashion and Apparel",
-            "Home Appliances",
-            "Personal Care",
-            "Groceries and Supermarket",
-            "Hardware",
-            "Hobbies",
-            "Sport and Outdoor"
-    };
+    private final String[] allCat = {"All Categories", "Electronics", "Kitchen and Living", "Fashion and Apparel", "Home Appliances",
+        "Personal Care", "Groceries and Supermarket", "Hardware", "Hobbies", "Sport and Outdoor"};
 
     homePage() {
 
@@ -47,6 +40,7 @@ public class homePage extends JFrame implements ActionListener {
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        setResizable(false);
 
         upperPanel = new JPanel();
         upperPanel.setLayout(null);
@@ -54,180 +48,172 @@ public class homePage extends JFrame implements ActionListener {
         add(upperPanel);
 
         shippingLabel = new JLabel("Free Shipping on Orders over 500");
-        shippingLabel.setBounds(25, 15, 220, 30);
+        shippingLabel.setBounds(60, 15, 220, 30);
         upperPanel.add(shippingLabel);
 
         returnLabel = new JLabel("30 days easy returns");
-        returnLabel.setBounds(300, 15, 180, 30);
+        returnLabel.setBounds(500, 15, 180, 30);
         upperPanel.add(returnLabel);
 
         warrantyLabel = new JLabel("1 Year Warranty");
-        warrantyLabel.setBounds(520, 15, 150, 30);
-        upperPanel.add(warrantyLabel);
-
-        supportButton = new JButton("Support");
-        supportButton.addActionListener(this);
-        supportButton.setBounds(730, 15, 100, 30);
-        upperPanel.add(supportButton);
-
-        trackOrderButton = new JButton("Track Order");
-        trackOrderButton.setBounds(835, 15, 120, 30);
-        upperPanel.add(trackOrderButton);
+        warrantyLabel.setBounds(820, 15, 150, 30);
+        upperPanel.add(warrantyLabel);        
 
         mainPanel = new JPanel();
         mainPanel.setLayout(null);
         mainPanel.setBounds(0, 70, 1000, 125);
         add(mainPanel);
 
-        // Store name
         storeLabel = new JLabel("Store");
-        storeLabel.setBounds(25, 20, 180, 60);
-//        storeLabel.setFont(new Font("Arial", Font.BOLD, 40));
+        storeLabel.setBounds(25, 20, 200, 60);
+        storeLabel.setFont(new Font("Arial", Font.BOLD, 40));
         mainPanel.add(storeLabel);
 
-        // All Categories Nung Product
         comboBox = new JComboBox<>(allCat);
-        comboBox.setBounds(210, 25, 170, 40);
+        comboBox.setBounds(155, 25, 135, 40);
         mainPanel.add(comboBox);
+        comboBox.addActionListener(e -> searchProducts());
 
-        comboBox.addActionListener(e -> {searchProducts();});
-
-        // Search bar ng mga product
         searchProduct = new JTextField();
-        searchProduct.setBounds(380, 25, 260, 40);
+        searchProduct.setBounds(300, 25, 300, 40);
         mainPanel.add(searchProduct);
 
         searchButton = new JButton("Search");
-        searchButton.setBounds(640, 25, 90, 40);
+        searchButton.setBounds(600, 25, 85, 40);
         mainPanel.add(searchButton);
-        searchButton.addActionListener(e -> {searchProducts();});
+        searchButton.addActionListener(e -> searchProducts());
 
-        // My Account button
         myAccountButton = new JButton("My Account");
-        myAccountButton.setBounds(740, 25, 110, 40);
+        myAccountButton.setBounds(710, 25, 130, 40);
         mainPanel.add(myAccountButton);
 
-        // Payment button
-        JButton paymentButton = new JButton("Payment");
-        paymentButton.setBounds(855, 25, 80, 40);
-        mainPanel.add(paymentButton);
-
-        // Cart button
         cartButton = new JButton("Cart");
-        cartButton.setBounds(935, 25, 60, 40);
+        cartButton.setBounds(850, 25, 130, 40);
         mainPanel.add(cartButton);
-
-        // Category Panel
 
         categoryPanel = new JPanel();
         categoryPanel.setLayout(null);
-        categoryPanel.setBounds(0, 195, 1000, 85);
+        categoryPanel.setBounds(0, 195, 1000, 95);
         add(categoryPanel);
-        
-        JLabel sortLabel = new JLabel("Sort by Price:");
-        sortLabel.setBounds(30, 55, 100, 25);
-        categoryPanel.add(sortLabel);
-
-         String[] sortOptions = {
-            "Default Order", "Price: Low to High", "Price: High to Low"
-        };
-
-        sortComboBox = new JComboBox<>(sortOptions);
-        sortComboBox.setBounds(130, 55, 180, 25);
-        categoryPanel.add(sortComboBox);
-
-        sortComboBox.addActionListener(e -> {
-        sortProducts();
-        });
 
         homeButton = new JButton("Home");
-        homeButton.setBounds(30, 10, 90, 35);
+        homeButton.setBounds(20, 8, 170, 32);
         categoryPanel.add(homeButton);
 
-        shopButton = new JButton("Shop");
-        shopButton.setBounds(130, 10, 90, 35);
-        categoryPanel.add(shopButton);
-
         categoryLabel = new JLabel("Categories:");
-        categoryLabel.setBounds(250, 10, 90, 35);
+        categoryLabel.setBounds(220, 8, 90, 32);
         categoryPanel.add(categoryLabel);
 
         electronicsButton = new JButton("Electronics");
-        electronicsButton.setBounds(340, 10, 110, 35);
+        electronicsButton.setBounds(300, 8, 105, 32);
         categoryPanel.add(electronicsButton);
 
         kitchenButton = new JButton("Kitchen and Living");
-        kitchenButton.setBounds(455, 10, 150, 35);
+        kitchenButton.setBounds(410, 8, 140, 32);
         categoryPanel.add(kitchenButton);
 
         fashionButton = new JButton("Fashion and Apparel");
-        fashionButton.setBounds(610, 10, 150, 35);
+        fashionButton.setBounds(555, 8, 145, 32);
         categoryPanel.add(fashionButton);
 
         applianceButton = new JButton("Home Appliances");
-        applianceButton.setBounds(765, 10, 130, 35);
+        applianceButton.setBounds(705, 8, 130, 32);
         categoryPanel.add(applianceButton);
 
-        electronicsButton.addActionListener(e -> {comboBox.setSelectedItem("Electronics");});
+        personalCareButton = new JButton("Personal Care");
+        personalCareButton.setBounds(840, 8, 115, 32);
+        categoryPanel.add(personalCareButton);
 
-        kitchenButton.addActionListener(e -> {comboBox.setSelectedItem("Kitchen and Living");});
+        groceriesButton = new JButton("Groceries and Supermarket");
+        groceriesButton.setBounds(320, 50, 180, 32);
+        categoryPanel.add(groceriesButton);
 
-        fashionButton.addActionListener(e -> {comboBox.setSelectedItem("Fashion and Apparel");});
+        hardwareButton = new JButton("Hardware");
+        hardwareButton.setBounds(510, 50, 100, 32);
+        categoryPanel.add(hardwareButton);
 
-        applianceButton.addActionListener(e -> {comboBox.setSelectedItem("Home Appliances");});
+        hobbiesButton = new JButton("Hobbies");
+        hobbiesButton.setBounds(620, 50, 95, 32);
+        categoryPanel.add(hobbiesButton);
 
-        // Product Panel
+        sportButton = new JButton("Sport and Outdoor");
+        sportButton.setBounds(730, 50, 140, 32);
+        categoryPanel.add(sportButton);
+
+        JLabel sortLabel = new JLabel("Sort by:");
+        sortLabel.setBounds(40, 50, 60, 32);
+        categoryPanel.add(sortLabel);
+
+        String[] sortOptions = {"Default Order", "Price: Low to High", "Price: High to Low", "Rating: High to Low", "Rating: Low to High"};
+
+        sortComboBox = new JComboBox<>(sortOptions);
+        sortComboBox.setBounds(100, 50, 200, 32);
+        categoryPanel.add(sortComboBox);
+        sortComboBox.addActionListener(e -> sortProducts());
+
+        electronicsButton.addActionListener(e -> comboBox.setSelectedItem("Electronics"));
+        kitchenButton.addActionListener(e -> comboBox.setSelectedItem("Kitchen and Living"));
+        fashionButton.addActionListener(e -> comboBox.setSelectedItem("Fashion and Apparel"));
+        applianceButton.addActionListener(e -> comboBox.setSelectedItem("Home Appliances"));
+        personalCareButton.addActionListener(e -> comboBox.setSelectedItem("Personal Care"));
+        groceriesButton.addActionListener(e -> comboBox.setSelectedItem("Groceries and Supermarket"));
+        hardwareButton.addActionListener(e -> comboBox.setSelectedItem("Hardware"));
+        hobbiesButton.addActionListener(e -> comboBox.setSelectedItem("Hobbies"));
+        sportButton.addActionListener( e -> comboBox.setSelectedItem("Sport and Outdoor"));
+
         productPanel = new JPanel();
         productPanel.setLayout(new GridLayout(0, 4, 15, 15));
 
-        // Load products from MySQL database
         loadProducts();
 
         JScrollPane scrollPane = new JScrollPane(productPanel);
-        scrollPane.setBounds(25, 285, 950, 315);
+        scrollPane.setBounds(25, 295, 950, 305);
         add(scrollPane);
 
-        //addtoactionlistener
         myAccountButton.addActionListener(this);
         cartButton.addActionListener(this);
-        searchButton.addActionListener(this);
-        supportButton.addActionListener(this);
         homeButton.addActionListener(this);
     }
-    
-    public void loadProducts() 
-    {    
+
+    public void loadProducts() {
+
         ProductDao productDao = new ProductDao();
         allProducts = productDao.getAllProducts();
         originalProducts = new ArrayList<>(allProducts);
-        displayProducts("All Categories");
+        sortProducts();
     }
-    
+
+    public void refreshProducts() {
+        loadProducts();
+    }
+
     private void sortProducts() {
 
-    String selectedSort = (String) sortComboBox.getSelectedItem();
-
-    if (selectedSort.equals("Default Order")) {
         allProducts = new ArrayList<>(originalProducts);
+        Map<Integer, Double> ratings = new HashMap<>();
 
-    } else if (selectedSort.equals("Price: Low to High")) {
-        Collections.sort(allProducts, Comparator.comparingDouble(Product::getPrice));
+        for (Product product : allProducts) {
+            ratings.put(product.getId(),reviewDao.getAverageRating(product.getId()));
+        }
 
-    } else if (selectedSort.equals("Price: High to Low")) {
-        Collections.sort(allProducts, Comparator.comparingDouble(Product::getPrice).reversed());
+        Comparator<Product> byPrice = Comparator.comparingDouble(Product::getPrice);
+        Comparator<Product> byRating = Comparator.comparingDouble(product -> ratings.getOrDefault(product.getId(), 0.0));
+
+        switch ((String) sortComboBox.getSelectedItem()) {
+
+            case "Price: Low to High" -> allProducts.sort(byPrice);
+            case "Price: High to Low" -> allProducts.sort(byPrice.reversed());
+            case "Rating: High to Low" -> allProducts.sort(byRating.reversed());
+            case "Rating: Low to High" -> allProducts.sort(byRating);
+        }
+        searchProducts();
     }
-    searchProducts();
-}
 
-    JPanel panel;
-    JLabel productName, productPrice, productCategory;
-    JButton rateButton;
-    
-    private JPanel createProduct(Product product) 
-    {
+    private JPanel createProduct(Product product) {
+
         panel = new JPanel();
         panel.setLayout(null);
-        panel.setPreferredSize(new Dimension(200, 220));
+        panel.setPreferredSize(new Dimension(200, 245));
         panel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
 
         productName = new JLabel(product.getName());
@@ -243,80 +229,70 @@ public class homePage extends JFrame implements ActionListener {
         productCategory = new JLabel(product.getCategory());
         productCategory.setBounds(15, 95, 185, 20);
         panel.add(productCategory);
-        
-        double averageRating = ProductReview.getAverageRating(product.getId());
-        int reviewCount = ProductReview.getReviewCount(product.getId());
-        JLabel ratingLabel = new JLabel(String.format("★ %.1f (%d reviews)", averageRating, reviewCount));
-        
-        ratingLabel.setBounds(15, 115, 185, 25);
+
+        JLabel stockLabel = new JLabel("Stock: " + product.getQuantity());
+        stockLabel.setBounds(15, 115, 185, 20);
+        panel.add(stockLabel);
+
+        double averageRating = reviewDao.getAverageRating(product.getId());
+        int reviewCount = reviewDao.getReviewCount(product.getId());
+
+        ratingLabel = new JLabel(String.format("★ %.1f (%d reviews)", averageRating, reviewCount));
+        ratingLabel.setBounds(15, 140, 185, 25);
         panel.add(ratingLabel);
-        
+
         rateButton = new JButton("Rate");
-        rateButton.setBounds(15, 185, 80, 30);
+        rateButton.setBounds(15, 205, 80, 30);
         panel.add(rateButton);
-        
-        rateButton.addActionListener(e -> { 
-            
-            String[] ratings = {"1", "2", "3", "4", "5"};
-            String selectedRating = (String) JOptionPane.showInputDialog(this, "Select Your Rating (1-5 Stars):", 
-                    "Rate Product", JOptionPane.QUESTION_MESSAGE, null, ratings, ratings[4]);
 
-            if (selectedRating != null) {
-                int stars = Integer.parseInt(selectedRating);
-
-                ProductReview review = new ProductReview(product.getId(), "User", stars, "");
-
-                ProductReview.addReview(review);
-
-                double newAverage = ProductReview.getAverageRating(product.getId());
-                int newCount = ProductReview.getReviewCount(product.getId());
-                ratingLabel.setText(String.format("★ %.1f (%d reviews)", newAverage, newCount));
-
-                JOptionPane.showMessageDialog(this, "Thank you for rating " + product.getName() + "!");
-            }
+        rateButton.addActionListener(e -> { ratingProduct rateWindow = new ratingProduct(product, ratingLabel, this);
+            rateWindow.setVisible(true);
         });
-        
-        JButton addCartButton = new JButton("Add to Cart");
-        addCartButton.setBounds(105, 145, 110, 35);
+
+        addCartButton = new JButton("Add to Cart");
+        addCartButton.setBounds(105, 165, 100, 35);
         panel.add(addCartButton);
-
         addCartButton.addActionListener(e -> {
-        cart.addProduct(product);
-        JOptionPane.showMessageDialog(this,
-        product.getName() + " added to cart!");
+            String message = cart.addProduct(product) ? product.getName() + " added to cart!" : "No more stock is available for " + product.getName() + ".";
+            JOptionPane.showMessageDialog(this, message);
         });
 
-        JButton orderButton = new JButton("Order");
-        orderButton.setBounds(15, 145, 80, 35);
+        orderButton = new JButton("Order");
+        orderButton.setBounds(15, 165, 80, 35);
         orderButton.putClientProperty("product", product);
         orderButton.addActionListener(this);
         panel.add(orderButton);
 
         orderButton.addActionListener(e -> {
-        ordercheckout checkout = new ordercheckout(product);
-        checkout.setVisible(true);
+
+            if (product.getQuantity() < 1) {
+                JOptionPane.showMessageDialog(this, "This product is out of stock.");
+                return;
+            }
+
+            ordercheckout checkout = new ordercheckout(product);
+            checkout.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent event) {
+                    loadProducts();
+                    setVisible(true);
+                }
+            });
+            setVisible(false);
+            checkout.setVisible(true);
         });
+
         return panel;
     }
 
-    private void displayProducts(String selectedCategory) {
-        productPanel.removeAll();
-        for (Product product : allProducts) {
-            if (selectedCategory.equals("All Categories")|| product.getCategory().equalsIgnoreCase(selectedCategory)){
-                productPanel.add(createProduct(product));
-            }
-        }
-        productPanel.revalidate();
-        productPanel.repaint();
-    }
-
     private void searchProducts() {
+
         String keyword = searchProduct.getText().trim().toLowerCase();
         String selectedCategory = (String) comboBox.getSelectedItem();
         productPanel.removeAll();
 
-        for (Product product : allProducts){
-            boolean matchesCategory = selectedCategory.equals("All Categories")|| product.getCategory().equalsIgnoreCase(selectedCategory);
+        for (Product product : allProducts) {
+            boolean matchesCategory = selectedCategory.equals("All Categories") || product.getCategory().equalsIgnoreCase(selectedCategory);
             boolean matchesKeyword = product.getName().toLowerCase().contains(keyword);
 
             if (matchesCategory && matchesKeyword) {
@@ -329,32 +305,29 @@ public class homePage extends JFrame implements ActionListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (e.getSource()== myAccountButton) {
+        if (e.getSource() == myAccountButton) {
+
             userProfilePage bisaya = new userProfilePage();
             bisaya.setVisible(true);
             this.dispose();
-        }
-        else if (e.getSource() == homeButton) {
+
+        } else if (e.getSource() == homeButton) {
+
             searchProduct.setText("");
             comboBox.setSelectedItem("All Categories");
-            displayProducts("All Categories");
-        }
-        else if (e.getSource()== cartButton) {
+            searchProducts();
+
+        } else if (e.getSource() == cartButton) {
+
             ShoppingCartPage ilocano = new ShoppingCartPage(cart);
             ilocano.setVisible(true);
             this.dispose();
-        }
-        else if (e.getSource()== searchButton) {
 
-        }
-        else if (e.getSource()== productPanel) {
+        } else if (e.getSource() == supportButton) {
 
-        }
-        else if (e.getSource() == supportButton) 
-        {
             SupportPage support = new SupportPage();
             support.setVisible(true);
             this.dispose();
-        }        
+        }
     }
 }

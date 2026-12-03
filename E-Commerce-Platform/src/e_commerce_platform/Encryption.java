@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package e_commerce_platform;
 
 import java.security.SecureRandom;
@@ -10,10 +6,6 @@ import java.util.Base64;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
-/**
- *
- * @author Rodmar
- */
 public class Encryption {
     private static final int ITERATIONS = 120000;
     private static final int KEY_LENGTH = 256;
