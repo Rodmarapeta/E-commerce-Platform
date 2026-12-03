@@ -68,7 +68,7 @@ public class ordercheckout extends JFrame implements ActionListener {
         addressLabel.setBounds(30, 125, 150, 30);
         add(addressLabel);
 
-        addressField = new JTextField();
+        addressField = new JTextField(UserSession.getDeliveryAddress());
         addressField.setBounds(180, 125, 350, 30);
         add(addressField);
 

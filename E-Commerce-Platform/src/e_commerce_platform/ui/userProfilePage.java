@@ -58,6 +58,7 @@ public class userProfilePage extends JFrame implements ActionListener{
 
         addressButton = new JButton("Delivery address");
         addressButton.setBounds(40, 530, 340, 160);
+        addressButton.addActionListener(this);
         add(addressButton);
 
         accountButton = new JButton("My account");
@@ -104,6 +105,11 @@ public class userProfilePage extends JFrame implements ActionListener{
             Mobailegends.setVisible(true);
             this.dispose();            
         } 
+        else if (e.getSource() == addressButton) {
+            deliveryAddress addressPage = new deliveryAddress();
+            addressPage.setVisible(true);
+            this.dispose();
+        }
         else if (e.getSource() == logoutButton) {
             int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION);            
             if (confirm == JOptionPane.YES_OPTION) {

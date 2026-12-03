@@ -10,7 +10,8 @@ import java.sql.ResultSet;
 
 public class DBConnection {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/";
+    private static final String PORT = System.getenv().getOrDefault("ECOMMERCE_DB_PORT", "3306");
+    private static final String URL = "jdbc:mysql://localhost:" + PORT + "/";
     private static final String USER = "root";
     private static final String PASS = "";
 
@@ -52,7 +53,9 @@ public class DBConnection {
             + "id INT AUTO_INCREMENT PRIMARY KEY, "
             + "username VARCHAR(50) NOT NULL UNIQUE, "
             + "email VARCHAR(100) NOT NULL UNIQUE, "
-            + "password VARCHAR(255) NOT NULL"
+            + "password VARCHAR(255) NOT NULL, "
+            + "delivery_address VARCHAR(255), "
+            + "`role` VARCHAR(20) NOT NULL DEFAULT 'User'"
             + ")",
 
             "CREATE TABLE IF NOT EXISTS products ("
@@ -148,6 +151,32 @@ public class DBConnection {
         }
     }
 
+    static void addDeliveryAddressColumn() {
+        try (Connection conn = getConnection()) {
+            if (conn == null) {
+                return;
+            }
+
+            try (ResultSet columns = conn.getMetaData().getColumns(
+                    conn.getCatalog(), null, "users", "delivery\\_address")) {
+                if (columns.next()) {
+                    return;
+                }
+            }
+
+            try (Statement stmt = conn.createStatement()) {
+                stmt.executeUpdate("ALTER TABLE users ADD COLUMN delivery_address VARCHAR(255)");
+            } catch (SQLException ex) {
+                if (!"42S21".equals(ex.getSQLState())) {
+                    throw ex;
+                }
+            }
+        } catch (SQLException ex) {
+            System.out.println("Failed to add delivery address column!");
+            ex.printStackTrace();
+        }
+    }
+
     public static void defaultadmin() throws Exception {
 
         String table = "CREATE TABLE IF NOT EXISTS users ("
@@ -155,6 +184,7 @@ public class DBConnection {
                 + "username VARCHAR(50) NOT NULL UNIQUE, "
                 + "email VARCHAR(100) NOT NULL UNIQUE, "
                 + "password VARCHAR(255) NOT NULL, "
+                + "delivery_address VARCHAR(255), "
                 + "`role` VARCHAR(20) NOT NULL DEFAULT 'User')";
 
         String insert = "INSERT IGNORE INTO users(username, email, password, `role`) " + "VALUES (?, ?, ?, ?)";
@@ -198,6 +228,7 @@ public class DBConnection {
 
         createDatabase();
         createTables();
+        addDeliveryAddressColumn();
         addPaymentStatusColumn();
 
         try {
