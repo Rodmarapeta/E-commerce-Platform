@@ -75,27 +75,27 @@ public class adminPage extends JFrame implements ActionListener {
             dispose();
 
         } else if (e.getSource() == ordersButton) {
-           ManageOrdersPage orders = new ManageOrdersPage();
-           orders.setVisible(true);
-           dispose();
+            ManageOrdersPage orders = new ManageOrdersPage();
+            orders.setVisible(true);
+            dispose();
 
         } else if (e.getSource() == salesButton) {
-           salesReport sales = new salesReport();
-           sales.setVisible(true);
-           dispose();
+            salesReport sales = new salesReport();
+            sales.setVisible(true);
+            dispose();
 
         } else if (e.getSource() == inventoryReportButton) {
-           inventoryReport report = new inventoryReport();
-           report.setVisible(true);
-           dispose();
+            inventoryReport report = new inventoryReport();
+            report.setVisible(true);
+            dispose();
 
         } else if (e.getSource() == logoutButton) {
-           int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION);
+            int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION);
 
-        if (confirm == JOptionPane.YES_OPTION) {
-           loginPage login = new loginPage();
-           login.setVisible(true);
-           dispose();
+            if (confirm == JOptionPane.YES_OPTION) {
+            loginPage login = new loginPage();
+            login.setVisible(true);
+            dispose();
        }
      }
    }   

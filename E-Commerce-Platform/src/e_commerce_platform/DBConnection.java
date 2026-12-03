@@ -13,6 +13,7 @@ public class DBConnection {
     private static final String URL = "jdbc:mysql://localhost:3306/";
     private static final String USER = System.getenv().getOrDefault("ECOMMERCE_DB_USER", "root");
     private static final String PASS = System.getenv().getOrDefault("ECOMMERCE_DB_PASSWORD", "");
+
     private static final String CREATE_USERS_TABLE = "CREATE TABLE IF NOT EXISTS users ("
             + "id INT AUTO_INCREMENT PRIMARY KEY, "
             + "username VARCHAR(50) NOT NULL UNIQUE, "
@@ -85,6 +86,16 @@ public class DBConnection {
             + "price DECIMAL(10,2) NOT NULL, "
             + "quantity INT NOT NULL, "
             + "subtotal DECIMAL(10,2) NOT NULL"
+            + ")",
+
+            "CREATE TABLE IF NOT EXISTS product_reviews ("
+            + "review_id INT AUTO_INCREMENT PRIMARY KEY, "
+            + "product_id INT NOT NULL, "
+            + "user_id INT NOT NULL, "
+            + "stars INT NOT NULL, "
+            + "comment TEXT, "
+            + "review_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+            + "CHECK (stars BETWEEN 1 AND 5)"
             + ")"
         };
 
@@ -112,7 +123,8 @@ public class DBConnection {
 
     public static void addPaymentStatusColumn() {
 
-        String query = "ALTER TABLE orders " + "ADD COLUMN payment_status VARCHAR(30) DEFAULT 'Pending'";
+        String query = "ALTER TABLE orders "
+                     + "ADD COLUMN payment_status VARCHAR(30) DEFAULT 'Pending'";
 
         try (Connection conn = getConnection()) {
 
@@ -151,7 +163,8 @@ public class DBConnection {
 
     public static void defaultadmin() throws Exception {
 
-        String insert = "INSERT IGNORE INTO users(username, email, password, `role`) " + "VALUES (?, ?, ?, ?)";
+        String insert = "INSERT IGNORE INTO users(username, email, password, `role`) "
+                      + "VALUES (?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection()) {
 
@@ -162,11 +175,16 @@ public class DBConnection {
 
             try (Statement stmt = conn.createStatement()) {
                 stmt.executeUpdate(CREATE_USERS_TABLE);
+
                 try (ResultSet columns = conn.getMetaData().getColumns(
                         conn.getCatalog(), null, "users", "role")) {
+
                     if (!columns.next()) {
                         try {
-                            stmt.executeUpdate("ALTER TABLE users ADD COLUMN `role` VARCHAR(20) NOT NULL DEFAULT 'User'");
+                            stmt.executeUpdate(
+                                "ALTER TABLE users ADD COLUMN `role` "
+                                + "VARCHAR(20) NOT NULL DEFAULT 'User'"
+                            );
                         } catch (SQLException ex) {
                             if (!"42S21".equals(ex.getSQLState())) {
                                 throw ex;

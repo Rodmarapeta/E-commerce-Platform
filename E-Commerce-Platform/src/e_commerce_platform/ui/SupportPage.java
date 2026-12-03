@@ -1,12 +1,10 @@
-
 package e_commerce_platform.ui;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
-public class SupportPage extends JFrame implements ActionListener 
-{
+public class SupportPage extends JFrame implements ActionListener {
     private JPanel headerPanel,mainPanel;
     private JLabel subtitleLabel,nameLabel,emailLabel,orderLabel,messageLabel,titleLabel;
     private JTextField nameField,emailField,orderField;
@@ -14,8 +12,8 @@ public class SupportPage extends JFrame implements ActionListener
     private JScrollPane messageScroll;
     private JButton submitButton,clearButton,backButton;
   
-    public SupportPage() 
-    {
+    public SupportPage() {
+        
         setTitle("Customer Support");
         setSize(1000, 700);
         setLayout(null);
@@ -95,36 +93,29 @@ public class SupportPage extends JFrame implements ActionListener
     }
     
     @Override
-    public void actionPerformed(ActionEvent e) 
-    {
-        if (e.getSource() == submitButton) 
-        {
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == submitButton) {
+            
             String name = nameField.getText().trim();
             String email = emailField.getText().trim();
             String message = messageArea.getText().trim();
 
-            if (name.isEmpty() || email.isEmpty() || message.isEmpty()) 
-            {
+            if (name.isEmpty() || email.isEmpty() || message.isEmpty()) {
                 JOptionPane.showMessageDialog(this,"Please complete all required fields.");
-            } 
-            else 
-            {
+            } else {
                 JOptionPane.showMessageDialog(this,"Your support request has been submitted successfully!");
                 nameField.setText("");
                 emailField.setText("");
                 orderField.setText("");
                 messageArea.setText("");
             }
-        }       
-        else if (e.getSource() == clearButton) 
-        {
+        } else if (e.getSource() == clearButton) {
             nameField.setText("");
             emailField.setText("");
             orderField.setText("");
             messageArea.setText("");
-        } 
-        else if (e.getSource() == backButton) 
-        {
+        
+        } else if (e.getSource() == backButton) {
             homePage a = new homePage();
             a.setVisible(true);
             this.dispose();

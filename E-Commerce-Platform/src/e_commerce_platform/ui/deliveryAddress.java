@@ -60,16 +60,12 @@ public class deliveryAddress extends JFrame implements ActionListener {
             userProfilePage profile = new userProfilePage();
             profile.setVisible(true);
             this.dispose();
+            
         } else if (e.getSource() == btnSave) {
             String address = txtAddress.getText().trim();
 
             if (address.isEmpty()) {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Please enter a delivery address.",
-                    "Input Error",
-                    JOptionPane.ERROR_MESSAGE
-                );
+                JOptionPane.showMessageDialog(this, "Please enter a delivery address.", "Input Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
             UserSession.setDeliveryAddress(address);

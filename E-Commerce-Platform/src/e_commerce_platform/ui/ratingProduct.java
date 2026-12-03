@@ -1,33 +1,31 @@
 package e_commerce_platform.ui;
 
 import e_commerce_platform.Product;
-import e_commerce_platform.ProductReview;
 import e_commerce_platform.UserSession;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.*;
+import dao.ProductReviewDao;
 
 public class ratingProduct extends JFrame implements ActionListener {
 
     private Product product;
-    private JLabel ratingLabelToUpdate,lblSelectStars, lblSelectedValue,
-            lblComment,lblTitle, lblProductName, lblProductPrice, lblProductCategory, lblProductStock;
+    private JLabel ratingLabelToUpdate,lblSelectStars, lblSelectedValue, lblComment,lblTitle, lblProductName, lblProductPrice, lblProductCategory, lblProductStock;
     private int selectedStars = 0;
     private JButton[] starButtons = new JButton[5];
     private JTextArea txtComment;
     private JScrollPane scrollComment;
     private JButton btnSubmit, btnCancel,btnback;
+    private ProductReviewDao reviewDao = new ProductReviewDao();
+    private homePage home;
 
-    public ratingProduct(Product product) {
-        this(product, null);
-    }
-
-    public ratingProduct(Product product, JLabel ratingLabelToUpdate) {
-        this.product = product;
-        this.ratingLabelToUpdate = ratingLabelToUpdate;
-
+    public ratingProduct(Product product, JLabel ratingLabelToUpdate, homePage home) {
+    this.product = product;
+    this.ratingLabelToUpdate = ratingLabelToUpdate;
+    this.home = home;
+    
         setTitle("Rate Product");
         setSize(800, 800);
         setLayout(null);
@@ -145,25 +143,39 @@ public class ratingProduct extends JFrame implements ActionListener {
                     : "User";
             String comment = txtComment.getText().trim();
 
-            ProductReview review = new ProductReview(
-                product.getId(),
-                product.getName(),
-                reviewer,
-                selectedStars,
-                comment
-            );
-            ProductReview.addReview(review);
+            int userId = UserSession.getUserId();
 
-            if (ratingLabelToUpdate != null) {
-                double newAverage = ProductReview.getAverageRating(product.getId());
-                int newCount = ProductReview.getReviewCount(product.getId());
-                ratingLabelToUpdate.setText(String.format("★ %.1f (%d reviews)", newAverage, newCount));
-            }
+          boolean saved = reviewDao.addReview(
+          product.getId(),
+          userId,
+          selectedStars,
+           comment);
+
+        if (!saved) {
+         JOptionPane.showMessageDialog(
+        this,
+        "Failed to save review. Please try again."
+    );
+    return;
+}
+
+            double newAverage = reviewDao.getAverageRating(product.getId());
+int newCount = reviewDao.getReviewCount(product.getId());
+
+if (ratingLabelToUpdate != null) {
+    ratingLabelToUpdate.setText(
+        String.format("★ %.1f (%d reviews)", newAverage, newCount)
+    );
+}
 
             JOptionPane.showMessageDialog(
                 this,
                 "Thank you! Your review for " + product.getName() + " has been added to My Reviews."
             );
+            
+            if (home != null) {
+    home.refreshProducts();
+}
             dispose();
         }
         if (e.getSource()== btnback){
@@ -171,5 +183,5 @@ public class ratingProduct extends JFrame implements ActionListener {
             a.setVisible(true);
             this.dispose();
         }
-    }
+    } 
 }

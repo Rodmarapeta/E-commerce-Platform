@@ -18,6 +18,7 @@ public class userAccountSettings extends JFrame implements ActionListener {
     private JButton btnSave, btnBack;
 
     public userAccountSettings() {
+        
         setTitle("E-Commerce Platform - Account Settings");
         setSize(800, 600);
         setLayout(null);
@@ -78,6 +79,7 @@ public class userAccountSettings extends JFrame implements ActionListener {
             userProfilePage profile = new userProfilePage();
             profile.setVisible(true);
             this.dispose();
+            
         } else if (e.getSource() == btnSave) {
             String newUsername = txtUsername.getText().trim();
             String newEmail = txtEmail.getText().trim();
@@ -91,12 +93,7 @@ public class userAccountSettings extends JFrame implements ActionListener {
             }
 
             if (newUsername.isEmpty() || newEmail.isEmpty()) {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Please enter both username and email.",
-                    "Input Error",
-                    JOptionPane.ERROR_MESSAGE
-                );
+                JOptionPane.showMessageDialog(this, "Please enter both username and email.", "Input Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
             boolean changingPassword = !newPassword.isEmpty() || !confirmPassword.isEmpty();
@@ -104,39 +101,23 @@ public class userAccountSettings extends JFrame implements ActionListener {
 
             if (changingPassword) {
                 if (newPassword.isEmpty() || confirmPassword.isEmpty()) {
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "Please fill out both new password and confirm password.",
-                        "Input Error",
-                        JOptionPane.ERROR_MESSAGE
-                    );
+                    JOptionPane.showMessageDialog(this, "Please fill out both new password and confirm password.", "Input Error", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
                 if (!newPassword.equals(confirmPassword)) {
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "Passwords do not match.",
-                        "Input Error",
-                        JOptionPane.ERROR_MESSAGE
-                    );
+                    JOptionPane.showMessageDialog(this, "Passwords do not match.", "Input Error", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
                 try {
                     hashedPassword = Encryption.securePassword(newPassword);
+               
                 } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "Failed to secure password: " + ex.getMessage(),
-                        "Error",
-                        JOptionPane.ERROR_MESSAGE
-                    );
+                    JOptionPane.showMessageDialog(this, "Failed to secure password: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
             }
 
-            String sql = changingPassword
-                    ? "UPDATE users SET username = ?, email = ?, password = ? WHERE id = ?"
-                    : "UPDATE users SET username = ?, email = ? WHERE id = ?";
+            String sql = changingPassword ? "UPDATE users SET username = ?, email = ?, password = ? WHERE id = ?" : "UPDATE users SET username = ?, email = ? WHERE id = ?";
 
             try (Connection conn = DBConnection.getConnection()) {
                 if (conn == null) {
@@ -147,9 +128,11 @@ public class userAccountSettings extends JFrame implements ActionListener {
                 try (PreparedStatement stmt = conn.prepareStatement(sql)) {
                     stmt.setString(1, newUsername);
                     stmt.setString(2, newEmail);
+                   
                     if (changingPassword) {
                         stmt.setString(3, hashedPassword);
                         stmt.setInt(4, userId);
+                    
                     } else {
                         stmt.setInt(3, userId);
                     }
@@ -160,17 +143,13 @@ public class userAccountSettings extends JFrame implements ActionListener {
                         txtNewPassword.setText("");
                         txtConfirmPassword.setText("");
                         JOptionPane.showMessageDialog(this, "Account details updated successfully!");
+                  
                     } else {
                         JOptionPane.showMessageDialog(this, "Unable to update account details.");
                     }
                 }
             } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Could not save changes (username or email may already be in use): " + ex.getMessage(),
-                    "Database Error",
-                    JOptionPane.ERROR_MESSAGE
-                );
+                JOptionPane.showMessageDialog(this, "Could not save changes (username or email may already be in use): " + ex.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }

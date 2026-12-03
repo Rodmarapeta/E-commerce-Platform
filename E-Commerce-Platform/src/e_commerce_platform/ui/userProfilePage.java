@@ -6,14 +6,11 @@ import java.awt.event.ActionListener;
 import e_commerce_platform.UserSession;
 import e_commerce_platform.ui.loginPage;
 import e_commerce_platform.Cart;
-import dao.OrderHistoryDao;
-import java.util.List;
 
 public class userProfilePage extends JFrame implements ActionListener{
 
     private JLabel nameLabel, emailLabel;
-    private OrderHistoryDao orderHistoryDao;
-    private JButton backButton, cartButton, orderButton, reviewsButton, shopButton, addressButton, accountButton, logoutButton;
+    private JButton backButton, cartButton, orderButton, reviewsButton, addressButton, accountButton, logoutButton;
     private Cart cart;
     
     public userProfilePage() {
@@ -29,7 +26,6 @@ public class userProfilePage extends JFrame implements ActionListener{
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(null);
-        orderHistoryDao = new OrderHistoryDao();
 
         nameLabel = new JLabel("Name: " + UserSession.getUsername());
         nameLabel.setBounds(55, 42, 470, 25);
@@ -59,22 +55,16 @@ public class userProfilePage extends JFrame implements ActionListener{
         reviewsButton.setBounds(40, 340, 340, 160);
         add(reviewsButton);
 
-        shopButton = new JButton("Manage My shop");
-        shopButton.setBounds(420, 340, 340, 160);
-        add(shopButton);
-
         addressButton = new JButton("Delivery address");
-        addressButton.setBounds(40, 530, 340, 160);
+        addressButton.setBounds(420, 340, 340, 160);
         add(addressButton);
 
-        accountButton = new JButton("My account");
-        accountButton.setBounds(420, 530, 340, 160);
+        accountButton = new JButton("Account Settings");
+        accountButton.setBounds(230, 530, 340, 160);
         add(accountButton);
 
         backButton.addActionListener(this);
         cartButton.addActionListener(this);
-        orderButton.addActionListener(this);
-        shopButton.addActionListener(this);
         orderButton.addActionListener(this);
         reviewsButton.addActionListener(this);
         logoutButton.addActionListener(this);
@@ -95,24 +85,6 @@ public class userProfilePage extends JFrame implements ActionListener{
             n.setVisible(true);
             this.dispose(); 
         }
-        else if (e.getSource() == orderButton) {
-            List<String> orders = orderHistoryDao.getOrderHistory(UserSession.getUserId());
-            if (orders.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "No order history found.");
-            } 
-            else {
-            String orderDetails = "";
-            for (int i = 0; i < orders.size(); i++) {
-                orderDetails += orders.get(i) + "\n\n";
-            }
-            JOptionPane.showMessageDialog(this, orderDetails, "My Order History", JOptionPane.INFORMATION_MESSAGE);
-            }
-        } 
-        else if (e.getSource()== shopButton) {
-            userShop Mobailegends = new userShop();
-            Mobailegends.setVisible(true);
-            this.dispose();            
-        } 
         else if (e.getSource() == logoutButton) {
             int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION);            
             if (confirm == JOptionPane.YES_OPTION) {

@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.List;
 
 public class OrderDao {
@@ -15,20 +16,15 @@ public class OrderDao {
     public static final String CASH_ON_DELIVERY = "Cash on Delivery";
     public static final String ONLINE_PAYMENT = "Online Payment";
 
-    public boolean saveOrder(int userId, String customerName, String address, String contact,
-            String paymentMethod, Cart cart) {
-        List<Cart.Item> items = cart.getItems().stream()
-                .sorted(Comparator.comparingInt(item -> item.product().getId()))
-                .toList();
+    public boolean saveOrder(int userId, String customerName, String address, String contact,String paymentMethod, Cart cart) {
+        List<Cart.Item> items = cart.getItems().stream().sorted(Comparator.comparingInt(item -> item.product().getId())).toList();
         if (userId <= 0 || items.isEmpty()) {
             return false;
         }
 
         String stockQuery = "UPDATE products SET quantity = quantity - ? WHERE id = ? AND quantity >= ?";
-        String orderQuery = "INSERT INTO orders (user_id, customer_name, address, contact, "
-                + "payment_method, total_price, order_status, payment_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        String itemQuery = "INSERT INTO order_items (order_id, product_id, product_name, "
-                + "price, quantity, subtotal) VALUES (?, ?, ?, ?, ?, ?)";
+        String orderQuery = "INSERT INTO orders (user_id, customer_name, address, contact, " + "payment_method, total_price, order_status, payment_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String itemQuery = "INSERT INTO order_items (order_id, product_id, product_name, " + "price, quantity, subtotal) VALUES (?, ?, ?, ?, ?, ?)";
         boolean committed = false;
         try (Connection conn = DBConnection.getConnection()) {
             if (conn == null) {
@@ -93,5 +89,38 @@ public class OrderDao {
             ex.printStackTrace();
         }
         return committed;
+        
+    } public List<Object[]> getOrdersByUserId(int userId) {
+
+        List<Object[]> orders = new ArrayList<>();
+
+                String query = "SELECT o.order_id, "
+                            + "GROUP_CONCAT(oi.product_name SEPARATOR ', ') AS products, "
+                            + "o.order_date, o.total_price, o.order_status "
+                            + "FROM orders o "
+                            + "LEFT JOIN order_items oi ON o.order_id = oi.order_id "
+                            + "WHERE o.user_id = ? "
+                            + "GROUP BY o.order_id, o.order_date, o.total_price, o.order_status "
+                            + "ORDER BY o.order_date DESC";
+
+                try (Connection conn = DBConnection.getConnection();
+                    PreparedStatement ps = conn.prepareStatement(query)) {
+
+                    ps.setInt(1, userId);
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    while (rs.next()) {
+
+                        Object[] row = {
+                            rs.getInt("order_id"),rs.getString("products"), rs.getTimestamp("order_date"), rs.getDouble("total_price"), rs.getString("order_status")
+                };
+                orders.add(row);
+            }
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
     }
-}
+    return orders;
+ }
+} 

@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package dao;
 
 import e_commerce_platform.Product;
@@ -14,17 +10,11 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- *
- * @author Rodmar
- */
 public class ProductDao {
 
     public boolean addProduct(Product product) {
 
-        String sql = "INSERT INTO products "
-                   + "(name, price, category, quantity) "
-                   + "VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO products " + "(name, price, category, quantity) " + "VALUES (?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection()) {
 
@@ -52,8 +42,7 @@ public class ProductDao {
 
     public List<Product> getAllProducts() {
         List<Product> products = new ArrayList<>();
-        String sql = "SELECT id, name, price, category, quantity "
-                + "FROM products";
+        String sql = "SELECT id, name, price, category, quantity " + "FROM products";
 
         try (Connection conn = DBConnection.getConnection()) {
             if (conn == null) {
@@ -64,14 +53,7 @@ public class ProductDao {
                  ResultSet rs = stmt.executeQuery()) {
 
                 while (rs.next()) {
-                    Product product = new Product(
-                        rs.getInt("id"),
-                        rs.getString("name"),
-                        rs.getDouble("price"),
-                        rs.getString("category"),
-                        rs.getInt("quantity")
-                    );
-
+                    Product product = new Product(rs.getInt("id"), rs.getString("name"), rs.getDouble("price"), rs.getString("category"), rs.getInt("quantity"));
                     products.add(product);
                 }
             }
@@ -79,14 +61,11 @@ public class ProductDao {
         } catch (SQLException e) {
             e.printStackTrace();
         }
-
         return products;
     }
     
     public boolean updateProduct(Product product) {
-
-    String sql = "UPDATE products SET name = ?, price = ?, "
-            + "category = ?, quantity = ? WHERE id = ?";
+    String sql = "UPDATE products SET name = ?, price = ?, " + "category = ?, quantity = ? WHERE id = ?";
 
     try (Connection conn = DBConnection.getConnection()) {
 
@@ -103,10 +82,8 @@ public class ProductDao {
             stmt.setInt(5, product.getId());
 
             int rowsUpdated = stmt.executeUpdate();
-
             return rowsUpdated > 0;
         }
-
     } catch (SQLException e) {
         e.printStackTrace();
         return false;
@@ -114,7 +91,6 @@ public class ProductDao {
   }
     
     public boolean deleteProduct(int id) {
-
     String sql = "DELETE FROM products WHERE id = ?";
 
     try (Connection conn = DBConnection.getConnection()) {
@@ -126,7 +102,6 @@ public class ProductDao {
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, id);
             int rowsDeleted = stmt.executeUpdate();
-
             return rowsDeleted > 0;
         }
 

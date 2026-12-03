@@ -9,14 +9,14 @@ public class Cart {
 
     public record Item(Product product, int quantity) {
         public double subtotal() {
-            return product.getPrice() * quantity;
+        return product.getPrice() * quantity;
         }
     }
 
     public boolean addProduct(Product product) {
         if (product == null) {
-            return false;
-        }
+        return false;
+    }
         Item item = items.get(product.getId());
         int quantity = item == null ? 0 : item.quantity();
         return quantity < product.getQuantity() && setQuantity(product, quantity + 1);

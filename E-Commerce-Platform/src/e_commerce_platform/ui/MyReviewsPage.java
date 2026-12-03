@@ -7,6 +7,7 @@ import java.awt.event.*;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import dao.ProductReviewDao;
 
 public class MyReviewsPage extends JFrame implements ActionListener {
 
@@ -15,6 +16,7 @@ public class MyReviewsPage extends JFrame implements ActionListener {
     private DefaultTableModel model;
     private JScrollPane scrollPane;
     private JButton backButton,homebtn;
+    private ProductReviewDao reviewDao = new ProductReviewDao();
 
     public MyReviewsPage() {
 
@@ -33,9 +35,9 @@ public class MyReviewsPage extends JFrame implements ActionListener {
         String[] columns = {"Product Name", "Rating", "Your Review"};
 
         model = new DefaultTableModel(columns, 0) {
-            @Override
+        @Override
             public boolean isCellEditable(int row, int column) {
-                return false;
+            return false;
             }
         };
 
@@ -64,29 +66,25 @@ public class MyReviewsPage extends JFrame implements ActionListener {
         loadReviews();
     }
 
+    
     public void loadReviews() {
         model.setRowCount(0);
 
-        String currentUser = UserSession.getUsername();
-        List<ProductReview> userReviews = (currentUser != null && !currentUser.trim().isEmpty())
-                ? ProductReview.getReviewsByUser(currentUser.trim())
-                : ProductReview.getAllReviews();
+        int userId = UserSession.getUserId();
+
+        List<ProductReview> userReviews = reviewDao.getReviewsByUser(userId);
 
         for (ProductReview review : userReviews) {
             String starsText = "★".repeat(review.getStars()) + " (" + review.getStars() + "/5)";
-            String commentText = (review.getComment() != null && !review.getComment().isEmpty())
-                    ? review.getComment()
-                    : "(No comment)";
+            String commentText = (review.getComment() != null && !review.getComment().isEmpty()) ? review.getComment(): "(No comment)";
 
-            model.addRow(new Object[]{
-                review.getProductName(),
-                starsText,
-                commentText
-            });
-        }
-
-        emptyLabel.setVisible(userReviews.isEmpty());
+        model.addRow(new Object[]{
+            review.getProductName(), starsText, commentText
+        });
     }
+    emptyLabel.setVisible(userReviews.isEmpty());
+}
+
 
     @Override
     public void actionPerformed(ActionEvent e) {

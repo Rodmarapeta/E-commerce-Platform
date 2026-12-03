@@ -35,8 +35,7 @@ public class ShoppingCartPage extends JFrame implements ActionListener {
         cartPanel = new JPanel();
         cartPanel.setLayout(null);
         cartPanel.setBounds(30, 100, 920, 350);
-        cartPanel.setBorder(
-        BorderFactory.createTitledBorder("Your Cart Items"));
+        cartPanel.setBorder(BorderFactory.createTitledBorder("Your Cart Items"));
         add(cartPanel);
 
         productLabel = new JLabel("Product");
@@ -92,6 +91,7 @@ public class ShoppingCartPage extends JFrame implements ActionListener {
         itemsPanel.removeAll();
         if (cart.isEmpty()) {
             emptyCartLabel.setVisible(true);
+        
         } else {
             emptyCartLabel.setVisible(false);
             for (Cart.Item item : cart.getItems()) {
@@ -111,8 +111,7 @@ public class ShoppingCartPage extends JFrame implements ActionListener {
                 price.setBounds(335, 5, 130, 30);
                 row.add(price);
 
-                JSpinner quantity = new JSpinner(new SpinnerNumberModel(
-                        item.quantity(), 1, Math.max(item.quantity(), product.getQuantity()), 1));
+                JSpinner quantity = new JSpinner(new SpinnerNumberModel(item.quantity(), 1, product.getQuantity(), 1));
                 quantity.getAccessibleContext().setAccessibleName("Quantity for " + product.getName());
                 quantity.setBounds(485, 5, 100, 30);
                 row.add(quantity);
@@ -123,9 +122,11 @@ public class ShoppingCartPage extends JFrame implements ActionListener {
 
                 quantity.addChangeListener(event -> {
                     int selectedQuantity = (int) quantity.getValue();
+                   
                     if (cart.setQuantity(product, selectedQuantity)) {
                         subtotal.setText(String.format("PHP %.2f", product.getPrice() * selectedQuantity));
                         updateTotal();
+                   
                     } else {
                         displayCartItems();
                     }
@@ -142,7 +143,6 @@ public class ShoppingCartPage extends JFrame implements ActionListener {
                 itemsPanel.add(row);
             }
         }
-
         updateTotal();
         itemsPanel.revalidate();
         itemsPanel.repaint();
@@ -162,6 +162,7 @@ public class ShoppingCartPage extends JFrame implements ActionListener {
         } else if (e.getSource() == checkoutButton) {
             if (cart.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Your cart is empty. Please add products first.");
+            
             } else {
                 CheckoutPage checkout = new CheckoutPage(cart);
                 checkout.setVisible(true);
