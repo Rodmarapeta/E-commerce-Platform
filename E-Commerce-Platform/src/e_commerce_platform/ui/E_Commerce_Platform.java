@@ -1,22 +1,24 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
- */
 package e_commerce_platform.ui;
 
 import e_commerce_platform.DBConnection;
 import java.sql.Connection;
 import java.sql.SQLException;
-/**
- *
- * @author Rodmar
- */
+
 public class E_Commerce_Platform {
 
     public static void main(String[] args) {
 
         DBConnection.createDatabase();
         DBConnection.createTables();
+        DBConnection.addPaymentStatusColumn();
+
+        try {
+            DBConnection.defaultadmin();
+        } catch (Exception ex) {
+            System.out.println("Failed to create default admin!");
+            ex.printStackTrace();
+        }
+
         Connection c = DBConnection.getConnection();
 
         if (c != null) {
@@ -28,13 +30,11 @@ public class E_Commerce_Platform {
                 ex.printStackTrace();
             }
 
-            java.awt.EventQueue.invokeLater(() -> {
-                new loginPage().setVisible(true);
-            });
+            loginPage login = new loginPage();
+            login.setVisible(true);
 
         } else {
             System.out.println("Unable to connect to database.");
         }
     }
 }
-

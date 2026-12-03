@@ -6,7 +6,6 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
 import dao.ManagesOrderDao;
-import e_commerce_platform.UserSession;
 
 public class ManageOrdersPage extends JFrame implements ActionListener {
 
@@ -16,19 +15,20 @@ public class ManageOrdersPage extends JFrame implements ActionListener {
     private JScrollPane scrollPane;
     private ManagesOrderDao orderDao;
     private DefaultTableModel model;
-    private JButton backButton, viewOrderButton, updateStatusButton;
+    private JButton backButton, viewOrderButton, updateStatusButton, updatePaymentButton;
 
     public ManageOrdersPage() {
 
         setTitle("E-Commerce Platform - Manage Orders");
-        setSize(1000, 650);
+        setSize(1100, 650);
         setLayout(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
         orderDao = new ManagesOrderDao();
+
         headerPanel = new JPanel();
-        headerPanel.setBounds(0, 0, 1000, 100);
+        headerPanel.setBounds(0, 0, 1100, 100);
         headerPanel.setLayout(null);
         add(headerPanel);
 
@@ -38,24 +38,19 @@ public class ManageOrdersPage extends JFrame implements ActionListener {
         headerPanel.add(titleLabel);
 
         String[] columns = {
-            "Order ID",
-            "Customer",
-            "Address",
-            "Payment Method",
-            "Total Price",
-            "Order Date",
-            "Order Status"
+            "Order ID", "Customer", "Address", "Payment Method", "Total Price", "Order Date", "Order Status", "Payment Status"
         };
 
         model = new DefaultTableModel(columns, 0);
-        ordersTable = new JTable(model);
 
+        ordersTable = new JTable(model);
         ordersTable.setFont(new Font("Arial", Font.PLAIN, 12));
         ordersTable.setRowHeight(30);
-        ordersTable.getTableHeader().setFont(new Font("Arial", Font.BOLD, 12));
+        ordersTable.getTableHeader().setFont(
+        new Font("Arial", Font.BOLD, 12));
 
         scrollPane = new JScrollPane(ordersTable);
-        scrollPane.setBounds(20, 140, 950, 350);
+        scrollPane.setBounds(20, 140, 1050, 350);
         add(scrollPane);
 
         loadOrders();
@@ -71,14 +66,19 @@ public class ManageOrdersPage extends JFrame implements ActionListener {
         add(backButton);
 
         viewOrderButton = new JButton("View Order");
-        viewOrderButton.setBounds(600, 550, 150, 40);
+        viewOrderButton.setBounds(500, 550, 150, 40);
         viewOrderButton.addActionListener(this);
         add(viewOrderButton);
 
         updateStatusButton = new JButton("Update Status");
-        updateStatusButton.setBounds(780, 550, 170, 40);
+        updateStatusButton.setBounds(680, 550, 170, 40);
         updateStatusButton.addActionListener(this);
         add(updateStatusButton);
+
+        updatePaymentButton = new JButton("Update Payment");
+        updatePaymentButton.setBounds(880, 550, 170, 40);
+        updatePaymentButton.addActionListener(this);
+        add(updatePaymentButton);
     }
 
     public void loadOrders() {
@@ -93,20 +93,14 @@ public class ManageOrdersPage extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == backButton) {
-            if (UserSession.isAdmin()) {
             adminPage admin = new adminPage();
             admin.setVisible(true);
-            } else {
-            userShop shop = new userShop();
-            shop.setVisible(true);
-            }
             this.dispose();
-        } else if (e.getSource() == viewOrderButton) {
+        } 
+        else if (e.getSource() == viewOrderButton) {
             int selectedRow = ordersTable.getSelectedRow();
-
             if (selectedRow == -1) {
                 JOptionPane.showMessageDialog(this, "Please select an order first.");
-
             } else {
                 JOptionPane.showMessageDialog(this,
                     "Order ID: " + model.getValueAt(selectedRow, 0)
@@ -115,37 +109,53 @@ public class ManageOrdersPage extends JFrame implements ActionListener {
                     + "\nPayment Method: " + model.getValueAt(selectedRow, 3)
                     + "\nTotal Price: PHP " + model.getValueAt(selectedRow, 4)
                     + "\nOrder Date: " + model.getValueAt(selectedRow, 5)
-                    + "\nOrder Status: " + model.getValueAt(selectedRow, 6),
+                    + "\nOrder Status: " + model.getValueAt(selectedRow, 6)
+                    + "\nPayment Status: " + model.getValueAt(selectedRow, 7),
                     "Order Details", JOptionPane.INFORMATION_MESSAGE);
             }
-
-        } else if (e.getSource() == updateStatusButton) {
+        } 
+        else if (e.getSource() == updateStatusButton) {
             int selectedRow = ordersTable.getSelectedRow();
-
             if (selectedRow == -1) {
                 JOptionPane.showMessageDialog(this, "Please select an order first.");
-
             } else {
                 String[] statuses = {
                     "Pending", "Processing", "Ready to Ship", "Shipped", "Delivered", "Cancelled"
                 };
-
-                String newStatus = (String) JOptionPane.showInputDialog(this, "Select new order status:", "Update Order Status", 
-                        JOptionPane.QUESTION_MESSAGE, null, statuses, model.getValueAt(selectedRow, 6));
-
+                String newStatus = (String) JOptionPane.showInputDialog(this, "Select new order status:", "Update Order Status",
+                    JOptionPane.QUESTION_MESSAGE, null, statuses, model.getValueAt(selectedRow, 6));
                 if (newStatus != null) {
-                    int orderId = Integer.parseInt(
-                        model.getValueAt(selectedRow, 0).toString());
-
+                    int orderId = Integer.parseInt(model.getValueAt(selectedRow, 0).toString());
                     boolean updated = orderDao.updateOrderStatus(orderId, newStatus);
-
                     if (updated) {
-
                         model.setValueAt(newStatus, selectedRow, 6);
                         JOptionPane.showMessageDialog(this, "Order status updated successfully!");
 
                     } else {
                         JOptionPane.showMessageDialog(this, "Failed to update order status. Please try again.");
+                    }
+                }
+            }
+        } else if (e.getSource() == updatePaymentButton) {
+            int selectedRow = ordersTable.getSelectedRow();
+            if (selectedRow == -1) {
+                JOptionPane.showMessageDialog(this,"Please select an order first.");
+            } else {
+                String[] paymentStatuses = {
+                    "Pending", "Paid"
+                };
+                String newPaymentStatus = (String) JOptionPane.showInputDialog(this, "Select new payment status:", "Update Payment Status",
+                    JOptionPane.QUESTION_MESSAGE, null, paymentStatuses, model.getValueAt(selectedRow, 7));
+                if (newPaymentStatus != null) {
+                    int orderId = Integer.parseInt(model.getValueAt(selectedRow, 0).toString());
+                    boolean updated = orderDao.updatePaymentStatus(orderId,newPaymentStatus);
+
+                    if (updated) {
+                        model.setValueAt(newPaymentStatus, selectedRow, 7);
+                        JOptionPane.showMessageDialog(this, "Payment status updated successfully!");
+
+                    } else {
+                        JOptionPane.showMessageDialog(this,"Failed to update payment status.");
                     }
                 }
             }

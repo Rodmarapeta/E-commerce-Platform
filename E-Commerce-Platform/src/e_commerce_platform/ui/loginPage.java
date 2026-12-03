@@ -63,70 +63,90 @@ public class loginPage extends JFrame implements ActionListener {
         btnSignUp.addActionListener(this);
     }
 
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        if (e.getSource() == btnLogin) {
-            String email = txtEmail.getText().trim();
-            String password = new String(txtPassword.getPassword());
+@Override
+public void actionPerformed(ActionEvent e) {
+    if (e.getSource() == btnLogin) {
+        String email = txtEmail.getText().trim();
+        String password = new String(txtPassword.getPassword());
 
-            if (email.isEmpty() || password.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Please enter email and password first", "Input Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            } 
-            
-            String query = "SELECT id, username, email, password, role FROM users WHERE email = ?";            
-            try (Connection conn = DBConnection.getConnection();
-                    PreparedStatement pst = conn.prepareStatement(query)) {
-                
-                pst.setString(1, email);
-                
+        if (email.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter your email.");
+            return;
+        }
+
+        if (password.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter your password.");
+            return;
+        }
+
+        UserSession.clearSession();
+
+        String query = "SELECT id, username, email, password, role FROM users WHERE email = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pst = conn.prepareStatement(query)) {
+
+            pst.setString(1, email);
+
             try (ResultSet rs = pst.executeQuery()) {
-                    
+
                 if (rs.next()) {
                     String savedPassword = rs.getString("password");
-                        
+
                     if (Encryption.checkPassword(password, savedPassword)) {
+
                         int userId = rs.getInt("id");
                         String username = rs.getString("username");
                         String userEmail = rs.getString("email");
                         String role = rs.getString("role");
 
-                    UserSession.setUser(userId, username, userEmail,role);
+                        if (role == null) {
+                            JOptionPane.showMessageDialog(this, "Invalid account role. Please contact the administrator.");
+                            
+                        } else if (role.trim().equalsIgnoreCase("ADMIN")) {
 
-                    JOptionPane.showMessageDialog(this, "Login Successful!");
+                            UserSession.setUser(userId, username, userEmail, "ADMIN");
+                            JOptionPane.showMessageDialog(this, "Login Successful!");
 
-                    if (role.equalsIgnoreCase("Admin")) {
-                    adminPage admin = new adminPage();
-                    admin.setVisible(true);
+                            adminPage admin = new adminPage();
+                            admin.setVisible(true);
+                            this.dispose();
 
-                   } else {
+                        } else if (role.trim().equalsIgnoreCase("USER")) {
 
-                    homePage home = new homePage();
-                    home.setVisible(true);
-                    }
+                            UserSession.setUser(userId, username, userEmail, "USER");
+                            JOptionPane.showMessageDialog(this, "Login Successful!");
 
-                     this.dispose();
+                            homePage home = new homePage();
+                            home.setVisible(true);
+                            this.dispose();
+
+                        } else {
+                            JOptionPane.showMessageDialog(this, "Invalid account role. Please contact the administrator.");
+                        }
+
                     } else {
                         JOptionPane.showMessageDialog(this, "Incorrect password!", "Login Failed", JOptionPane.ERROR_MESSAGE);
-                        }
-                    }else {
+                    }
+
+                } else {
                     JOptionPane.showMessageDialog(this, "Email not found!", "Login Failed", JOptionPane.ERROR_MESSAGE);
-                   } 
                 }
-            } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(this, "Database error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-                ex.printStackTrace();
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Password verification error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-                ex.printStackTrace();
             }
-            
-        } else if (e.getSource() == btnSignUp) {
 
-            registerPage register = new registerPage();
-            register.setVisible(true);
-            this.dispose();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Database error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,"Password verification error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
         }
-    }
 
+    } else if (e.getSource() == btnSignUp) {
+        registerPage register = new registerPage();
+        register.setVisible(true);
+        this.dispose();
+    }
+  }
 }

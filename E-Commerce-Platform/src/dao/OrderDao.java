@@ -1,109 +1,97 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package dao;
 
-import e_commerce_platform.DBConnection;
 import e_commerce_platform.Cart;
+import e_commerce_platform.DBConnection;
 import e_commerce_platform.Product;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Comparator;
+import java.util.List;
 
-/**
- *
- * @author Rodmar
- */
 public class OrderDao {
 
-    public boolean saveOrder(int userId, String customerName, String address, String contact, String paymentMethod, Cart cart) {
-        Connection conn = null;
-        PreparedStatement orderStatement = null;
-        PreparedStatement itemStatement = null;
-        ResultSet result = null;
+    public static final String CASH_ON_DELIVERY = "Cash on Delivery";
+    public static final String ONLINE_PAYMENT = "Online Payment";
 
-        try {
-            conn = DBConnection.getConnection();
-            if (conn == null || cart.isEmpty()) {
+    public boolean saveOrder(int userId, String customerName, String address, String contact,
+            String paymentMethod, Cart cart) {
+        List<Cart.Item> items = cart.getItems().stream()
+                .sorted(Comparator.comparingInt(item -> item.product().getId()))
+                .toList();
+        if (userId <= 0 || items.isEmpty()) {
+            return false;
+        }
+
+        String stockQuery = "UPDATE products SET quantity = quantity - ? WHERE id = ? AND quantity >= ?";
+        String orderQuery = "INSERT INTO orders (user_id, customer_name, address, contact, "
+                + "payment_method, total_price, order_status, payment_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String itemQuery = "INSERT INTO order_items (order_id, product_id, product_name, "
+                + "price, quantity, subtotal) VALUES (?, ?, ?, ?, ?, ?)";
+        boolean committed = false;
+        try (Connection conn = DBConnection.getConnection()) {
+            if (conn == null) {
                 return false;
             }
             conn.setAutoCommit(false);
 
-            String orderQuery = "INSERT INTO orders " + "(user_id, customer_name, address, contact, "
-            + "payment_method, total_price, order_status) " + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+            try {
+                try (PreparedStatement stockStatement = conn.prepareStatement(stockQuery);
+                        PreparedStatement orderStatement = conn.prepareStatement(orderQuery, PreparedStatement.RETURN_GENERATED_KEYS);
+                        PreparedStatement itemStatement = conn.prepareStatement(itemQuery)) {
 
-            orderStatement = conn.prepareStatement(orderQuery, PreparedStatement.RETURN_GENERATED_KEYS);
+                    for (Cart.Item item : items) {
+                        stockStatement.setInt(1, item.quantity());
+                        stockStatement.setInt(2, item.product().getId());
+                        stockStatement.setInt(3, item.quantity());
+                        if (stockStatement.executeUpdate() != 1) {
+                            conn.rollback();
+                            return false;
+                        }
+                    }
 
-            orderStatement.setInt(1, userId);
-            orderStatement.setString(2, customerName);
-            orderStatement.setString(3, address);
-            orderStatement.setString(4, contact);
-            orderStatement.setString(5, paymentMethod);
-            orderStatement.setDouble(6, cart.getTotalPrice());
-            orderStatement.setString(7, "Completed");
+                    orderStatement.setInt(1, userId);
+                    orderStatement.setString(2, customerName);
+                    orderStatement.setString(3, address);
+                    orderStatement.setString(4, contact);
+                    orderStatement.setString(5, paymentMethod);
+                    orderStatement.setDouble(6, items.stream().mapToDouble(Cart.Item::subtotal).sum());
+                    orderStatement.setString(7, "Processing");
+                    orderStatement.setString(8, ONLINE_PAYMENT.equals(paymentMethod) ? "Paid" : "Pending");
+                    orderStatement.executeUpdate();
 
-            orderStatement.executeUpdate();
-            
-            result = orderStatement.getGeneratedKeys();
-            
-            if (result.next()) {
-                int orderId = result.getInt(1);
-                String itemQuery = "INSERT INTO order_items " + "(order_id, product_id, product_name, "
-                        + "price, quantity, subtotal) " + "VALUES (?, ?, ?, ?, ?, ?)";
-
-                itemStatement = conn.prepareStatement(itemQuery);
-
-                for (Product product : cart.getCartProducts()) {
-
-                    itemStatement.setInt(1, orderId);
-                    itemStatement.setInt(2, product.getId());
-                    itemStatement.setString(3, product.getName());
-                    itemStatement.setDouble(4, product.getPrice());
-                    itemStatement.setInt(5, 1);
-                    itemStatement.setDouble(6, product.getPrice());
-
-                    itemStatement.executeUpdate();
+                    try (ResultSet result = orderStatement.getGeneratedKeys()) {
+                        if (!result.next()) {
+                            conn.rollback();
+                            return false;
+                        }
+                        int orderId = result.getInt(1);
+                        for (Cart.Item item : items) {
+                            Product product = item.product();
+                            itemStatement.setInt(1, orderId);
+                            itemStatement.setInt(2, product.getId());
+                            itemStatement.setString(3, product.getName());
+                            itemStatement.setDouble(4, product.getPrice());
+                            itemStatement.setInt(5, item.quantity());
+                            itemStatement.setDouble(6, item.subtotal());
+                            itemStatement.executeUpdate();
+                        }
+                    }
                 }
-
                 conn.commit();
-                return true;
-            } else {
-                conn.rollback();
-                return false;
+                committed = true;
+            } catch (SQLException ex) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackError) {
+                    ex.addSuppressed(rollbackError);
+                }
+                throw ex;
             }
         } catch (SQLException ex) {
-
-            try {
-                if (conn != null) {
-                    conn.rollback();
-                }
-            } catch (SQLException error) {
-                System.out.println(error.getMessage());
-            }
-            System.out.println(ex.getMessage());
-            return false;
-            
-        } finally {
-
-            try {
-                if (result != null) {
-                    result.close();
-                }
-                if (orderStatement != null) {
-                    orderStatement.close();
-                }
-                if (itemStatement != null) {
-                    itemStatement.close();
-                }
-                if (conn != null) {
-                    conn.setAutoCommit(true);
-                    conn.close();
-                }
-            } catch (SQLException ex) {
-                System.out.println(ex.getMessage());
-            }
+            ex.printStackTrace();
         }
+        return committed;
     }
 }

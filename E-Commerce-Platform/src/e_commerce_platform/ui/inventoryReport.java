@@ -4,121 +4,112 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
+import java.util.List;
+import dao.ProductDao;
+import e_commerce_platform.Product;
 
-public class inventoryReport extends JFrame implements ActionListener
-{
-    JLabel store, productID, productName, productPrice, productQty, productCatgy, lblReportsHeader;
-    JTextField txtProductID, txtProductName, txtProductPrice, txtProductQty, txtproductCatgy;
-    JButton btnBack, AddProduct, btnInventoryReport, btnUserReport, btnSalesReport;
-    DefaultTableModel tableModel;
-    JScrollPane scrollPane;
-    JTable reportTable;
+public class inventoryReport extends JFrame implements ActionListener {
 
-    public inventoryReport() 
-    {
+    private JLabel store, lblTotalProducts, lblTotalStocks, lblLowStock;
+    private DefaultTableModel tableModel;
+    private JScrollPane scrollPane;
+    private JTable reportTable;
+    private ProductDao productDao;
+    private JButton btnBack, btnRefresh;
+
+    public inventoryReport() {
+
+        productDao = new ProductDao();
+
         setTitle("Inventory Report");
         setSize(1000, 800);
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        store = new JLabel("Store");
-        store.setBounds(50, 5, 100, 100);
+        store = new JLabel("Inventory Report");
+        store.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 24));
+        store.setBounds(50, 20, 300, 40);
         add(store);
 
         btnBack = new JButton("Back");
-        btnBack.setBounds(880, 20, 80, 30);
+        btnBack.setBounds(850, 20, 100, 30);
         add(btnBack);
 
-        productID = new JLabel("Product ID:");
-        productID.setBounds(50, 100, 90, 25);
-        add(productID);
+        lblTotalProducts = new JLabel("Total Products: 0");
+        lblTotalProducts.setBounds(50, 90, 250, 30);
+        add(lblTotalProducts);
 
-        txtProductID = new JTextField();
-        txtProductID.setBounds(135, 100, 160, 25);
-        add(txtProductID);
+        lblTotalStocks = new JLabel("Total Inventory Items: 0");
+        lblTotalStocks.setBounds(350, 90, 250, 30);
+        add(lblTotalStocks);
 
-        productName = new JLabel("Name:");
-        productName.setBounds(320, 100, 60, 25);
-        add(productName);
+        lblLowStock = new JLabel("Low-Stock Products: 0");
+        lblLowStock.setBounds(650, 90, 250, 30);
+        add(lblLowStock);
 
-        txtProductName = new JTextField();
-        txtProductName.setBounds(375, 100, 220, 25);
-        add(txtProductName);
-
-        productCatgy = new JLabel("Category:");
-        productCatgy.setBounds(620, 100, 75, 25);
-        add(productCatgy);
-
-        txtproductCatgy = new JTextField();
-        txtproductCatgy.setBounds(695, 100, 245, 25);
-        add(txtproductCatgy);
-
-        productPrice = new JLabel("Price :");
-        productPrice.setBounds(50, 135, 90, 25);
-        add(productPrice);
-
-        txtProductPrice = new JTextField();
-        txtProductPrice.setBounds(135, 135, 160, 25);
-        add(txtProductPrice);
-
-        productQty = new JLabel("Stock:");
-        productQty.setBounds(320, 135, 60, 25);
-        add(productQty);
-
-        txtProductQty = new JTextField();
-        txtProductQty.setBounds(375, 135, 220, 25);
-        add(txtProductQty);
-
-        AddProduct = new JButton("Add Product");
-        AddProduct.setBounds(695, 133, 245, 28);
-        add(AddProduct);
-
-        lblReportsHeader = new JLabel("Report Views");
-        lblReportsHeader.setBounds(50, 180, 900, 25);
-        add(lblReportsHeader);
-
-        btnInventoryReport = new JButton("View Inventory Report");
-        btnInventoryReport.setBounds(50, 215, 280, 35);
-        add(btnInventoryReport);
-
-        btnSalesReport = new JButton("View Sales Report");
-        btnSalesReport.setBounds(360, 215, 280, 35);
-        add(btnSalesReport);
-
-        btnUserReport = new JButton("View User Report");
-        btnUserReport.setBounds(670, 215, 270, 35);
-        add(btnUserReport);
+        btnRefresh = new JButton("Refresh");
+        btnRefresh.setBounds(50, 145, 150, 35);
+        add(btnRefresh);
 
         tableModel = new DefaultTableModel();
+        tableModel.addColumn("Product ID");
+        tableModel.addColumn("Product Name");
+        tableModel.addColumn("Category");
+        tableModel.addColumn("Price");
+        tableModel.addColumn("Available Quantity");
+        tableModel.addColumn("Status");
+
         reportTable = new JTable(tableModel);
         scrollPane = new JScrollPane(reportTable);
-        scrollPane.setBounds(50, 265, 890, 490);
+        scrollPane.setBounds(50, 200, 890, 540);
         add(scrollPane);
 
-
-        //add to actionlistner
         btnBack.addActionListener(this);
-        btnSalesReport.addActionListener(this);
-    }
-    public void actionPerformed(ActionEvent e) 
-    {
-        if (e.getSource() == btnBack) {
-            userShop user = new userShop();
-            user.setVisible(true);
-            this.dispose();
-        }
-        else if (e.getSource() == btnInventoryReport) 
-        {
-            //make inventory report
-            
-        }
-        else if (e.getSource() == btnSalesReport) 
-        {
-            salesReport a = new salesReport();
-            a.setVisible(true);
-            this.dispose();
-        }
+        btnRefresh.addActionListener(this);
+
+        loadInventoryReport();
     }
 
+    public void loadInventoryReport() {
+        
+        tableModel.setRowCount(0);
+        List<Product> products = productDao.getAllProducts();
+
+        int totalProducts = 0;
+        int totalStocks = 0;
+        int lowStock = 0;
+
+        for (Product product : products) {
+            String status;
+
+            if (product.getQuantity() <= 5) {
+                status = "Low Stock";
+                lowStock++;
+            } else {
+                status = "In Stock";
+            }
+
+            tableModel.addRow(new Object[]{ product.getId(), product.getName(), product.getCategory(), product.getPrice(), product.getQuantity(), status });
+            totalProducts++;
+            totalStocks += product.getQuantity();
+        }
+
+        lblTotalProducts.setText("Total Products: " + totalProducts);
+        lblTotalStocks.setText("Total Inventory Items: " + totalStocks);
+        lblLowStock.setText("Low-Stock Products: " + lowStock);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == btnBack) {
+            adminPage admin = new adminPage();
+            admin.setVisible(true);
+            dispose();
+
+        } else if (e.getSource() == btnRefresh) {
+            loadInventoryReport();
+            JOptionPane.showMessageDialog(this, "Inventory Report refreshed successfully!");
+        }
+    }
 }

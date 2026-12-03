@@ -12,15 +12,13 @@ import javax.swing.*;
 public class ratingProduct extends JFrame implements ActionListener {
 
     private Product product;
-    private JLabel ratingLabelToUpdate;
+    private JLabel ratingLabelToUpdate,lblSelectStars, lblSelectedValue,
+            lblComment,lblTitle, lblProductName, lblProductPrice, lblProductCategory, lblProductStock;
     private int selectedStars = 0;
-
-    private JLabel lblTitle, lblProductName, lblProductPrice, lblProductCategory, lblProductStock;
-    private JLabel lblSelectStars, lblSelectedValue, lblComment;
     private JButton[] starButtons = new JButton[5];
     private JTextArea txtComment;
     private JScrollPane scrollComment;
-    private JButton btnSubmit, btnCancel;
+    private JButton btnSubmit, btnCancel,btnback;
 
     public ratingProduct(Product product) {
         this(product, null);
@@ -40,6 +38,10 @@ public class ratingProduct extends JFrame implements ActionListener {
         lblTitle = new JLabel("Rate Product");
         lblTitle.setBounds(50, 30, 400, 45);
         add(lblTitle);
+        
+        btnback = new JButton("Back");
+        btnback.setBounds(650, 30, 100, 45);
+        add(btnback);
 
         String name = (product != null) ? product.getName() : "Sample Product";
         String price = (product != null) ? String.format("₱%,.2f", product.getPrice()) : "₱0.00";
@@ -94,13 +96,15 @@ public class ratingProduct extends JFrame implements ActionListener {
 
         btnCancel = new JButton("Cancel");
         btnCancel.setBounds(410, 665, 145, 45);
-        btnCancel.addActionListener(this);
         add(btnCancel);
 
         btnSubmit = new JButton("Submit Review");
         btnSubmit.setBounds(575, 665, 155, 45);
-        btnSubmit.addActionListener(this);
         add(btnSubmit);
+        
+        btnback.addActionListener(this);
+        btnCancel.addActionListener(this);
+        btnSubmit.addActionListener(this);
     }
 
     private void selectStars(int stars) {
@@ -161,6 +165,11 @@ public class ratingProduct extends JFrame implements ActionListener {
                 "Thank you! Your review for " + product.getName() + " has been added to My Reviews."
             );
             dispose();
+        }
+        if (e.getSource()== btnback){
+            homePage a = new homePage();
+            a.setVisible(true);
+            this.dispose();
         }
     }
 }

@@ -2,22 +2,22 @@ package e_commerce_platform.ui;
 
 import e_commerce_platform.ProductReview;
 import e_commerce_platform.UserSession;
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.List;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 public class MyReviewsPage extends JFrame implements ActionListener {
 
-    private JPanel headerPanel;
-    private JLabel titleLabel, emptyLabel;
+    private JLabel titleLabel,emptyLabel;
     private JTable reviewsTable;
     private DefaultTableModel model;
     private JScrollPane scrollPane;
-    private JButton backButton,writeReviewButton;
+    private JButton backButton,homebtn;
 
     public MyReviewsPage() {
+
         setTitle("E-Commerce Platform - My Reviews");
         setSize(1000, 650);
         setLayout(null);
@@ -25,14 +25,10 @@ public class MyReviewsPage extends JFrame implements ActionListener {
         setLocationRelativeTo(null);
         setResizable(false);
 
-        headerPanel = new JPanel();
-        headerPanel.setBounds(0, 0, 1000, 100);
-        headerPanel.setLayout(null);
-        add(headerPanel);
-
         titleLabel = new JLabel("My Reviews");
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 28));
         titleLabel.setBounds(30, 25, 300, 50);
-        headerPanel.add(titleLabel);
+        add(titleLabel);
 
         String[] columns = {"Product Name", "Rating", "Your Review"};
 
@@ -44,6 +40,7 @@ public class MyReviewsPage extends JFrame implements ActionListener {
         };
 
         reviewsTable = new JTable(model);
+        reviewsTable.setFont(new Font("Arial", Font.PLAIN, 14));
         reviewsTable.setRowHeight(30);
 
         scrollPane = new JScrollPane(reviewsTable);
@@ -55,37 +52,39 @@ public class MyReviewsPage extends JFrame implements ActionListener {
         add(emptyLabel);
 
         backButton = new JButton("Back to Profile");
-        backButton.setBounds(30, 550, 160, 40);
+        backButton.setBounds(780, 30, 160, 40);
+        backButton.addActionListener(this);
         add(backButton);
 
-        writeReviewButton = new JButton("Write a Review");
-        writeReviewButton.setBounds(780, 550, 170, 40);
-        add(writeReviewButton);
+        homebtn = new JButton("back to Home");
+        homebtn.setBounds(780, 80, 170, 40);
+        homebtn.addActionListener(this);
+        add(homebtn);
 
-        loadUserReviews();
-        
-        writeReviewButton.addActionListener(this);
-        backButton.addActionListener(this);
+        loadReviews();
     }
 
-    public void loadUserReviews() {
+    public void loadReviews() {
         model.setRowCount(0);
 
-        String reviewer = (UserSession.getUsername() != null && !UserSession.getUsername().isEmpty())
-                ? UserSession.getUsername()
-                : "User";
-
-        List<ProductReview> userReviews = ProductReview.getReviewsByUser(reviewer);
+        String currentUser = UserSession.getUsername();
+        List<ProductReview> userReviews = (currentUser != null && !currentUser.trim().isEmpty())
+                ? ProductReview.getReviewsByUser(currentUser.trim())
+                : ProductReview.getAllReviews();
 
         for (ProductReview review : userReviews) {
-            String starDisplay = "★".repeat(review.getStars()) + " (" + review.getStars() + "/5)";
-            String commentDisplay = review.getComment().isEmpty() ? "(No comment)" : review.getComment();
+            String starsText = "★".repeat(review.getStars()) + " (" + review.getStars() + "/5)";
+            String commentText = (review.getComment() != null && !review.getComment().isEmpty())
+                    ? review.getComment()
+                    : "(No comment)";
+
             model.addRow(new Object[]{
                 review.getProductName(),
-                starDisplay,
-                commentDisplay
+                starsText,
+                commentText
             });
         }
+
         emptyLabel.setVisible(userReviews.isEmpty());
     }
 
@@ -95,9 +94,9 @@ public class MyReviewsPage extends JFrame implements ActionListener {
             userProfilePage profile = new userProfilePage();
             profile.setVisible(true);
             this.dispose();
-        } else if (e.getSource() == writeReviewButton) {
-            homePage home = new homePage();
-            home.setVisible(true);
+        } else if (e.getSource() == homebtn) {
+            homePage a = new homePage();
+            a.setVisible(true);
             this.dispose();
         }
     }
