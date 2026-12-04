@@ -34,7 +34,7 @@ public class ProductReviewDao {
     public List<ProductReview> getReviewsByUser(int userId) {
         List<ProductReview> reviews = new ArrayList<>();
 
-        String sql = "SELECT pr.product_id, p.name, u.name, " + "pr.stars, pr.comment " + "FROM product_reviews pr "
+        String sql = "SELECT pr.product_id, p.name, u.username, " + "pr.stars, pr.comment " + "FROM product_reviews pr "
                    + "JOIN products p ON pr.product_id = p.id " + "JOIN users u ON pr.user_id = u.id " + "WHERE pr.user_id = ?";
 
         try (Connection conn = DBConnection.getConnection();

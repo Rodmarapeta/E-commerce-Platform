@@ -284,24 +284,75 @@ public class homePage extends JFrame implements ActionListener {
 
         return panel;
     }
+    
+    
+    private Product binarySearchProduct(String keyword) {
 
+        List<Product> sortedProducts = new ArrayList<>(allProducts);
+
+        sortedProducts.sort(Comparator.comparing(Product::getName, String.CASE_INSENSITIVE_ORDER));
+
+            int low = 0;
+            int high = sortedProducts.size() - 1;
+
+        while (low <= high) {
+
+            int mid = low + (high - low) / 2;
+            String productName = sortedProducts.get(mid).getName();
+            int comparison = productName.compareToIgnoreCase(keyword);
+
+        if (comparison == 0) {
+            return sortedProducts.get(mid);
+            
+        } else if (comparison < 0) {
+            low = mid + 1;
+            
+        } else {
+            high = mid - 1;
+        }
+    }
+    return null;
+}
+
+    
     private void searchProducts() {
-
-        String keyword = searchProduct.getText().trim().toLowerCase();
+        String keyword = searchProduct.getText().trim();
         String selectedCategory = (String) comboBox.getSelectedItem();
         productPanel.removeAll();
 
-        for (Product product : allProducts) {
-            boolean matchesCategory = selectedCategory.equals("All Categories") || product.getCategory().equalsIgnoreCase(selectedCategory);
-            boolean matchesKeyword = product.getName().toLowerCase().contains(keyword);
+        if (!keyword.isEmpty()) {
+            Product foundProduct = binarySearchProduct(keyword);
 
-            if (matchesCategory && matchesKeyword) {
+        if (foundProduct != null) {
+            boolean matchesCategory = selectedCategory.equals("All Categories") || foundProduct.getCategory().equalsIgnoreCase(selectedCategory);
+
+        if (matchesCategory) {
+            productPanel.add(createProduct(foundProduct));
+    }
+        } else {
+
+            for (Product product : allProducts) {
+                boolean matchesCategory = selectedCategory.equals("All Categories") || product.getCategory().equalsIgnoreCase(selectedCategory);
+                boolean matchesKeyword = product.getName().toLowerCase().contains(keyword.toLowerCase());
+
+                if (matchesCategory && matchesKeyword) {
+                    productPanel.add(createProduct(product));
+                }
+            }
+        }
+    } else {
+
+            for (Product product : allProducts) {
+                boolean matchesCategory = selectedCategory.equals("All Categories") || product.getCategory().equalsIgnoreCase(selectedCategory);
+
+            if (matchesCategory) {
                 productPanel.add(createProduct(product));
             }
         }
-        productPanel.revalidate();
-        productPanel.repaint();
     }
+                productPanel.revalidate();
+                productPanel.repaint();
+}
 
     @Override
     public void actionPerformed(ActionEvent e) {

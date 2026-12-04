@@ -14,4 +14,27 @@ public class User {
         email = userEmail;
         orderHistory = new ArrayList<>();
     }
+    
+    public int getId() {
+    return id;
+    }
+
+    public String getName() {
+    return name;
+    }
+
+    public String getEmail() {
+    return email;
+    }
+
+    public ArrayList<Order> getOrderHistory() {
+    return orderHistory;
+    }
+
+    public void addOrder(Order order) {
+        if (order != null) {
+        orderHistory.add(order);
+        
+    }
+  }
 }
