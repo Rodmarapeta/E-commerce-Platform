@@ -97,7 +97,7 @@ public class homePage extends JFrame implements ActionListener {
         add(categoryPanel);
 
         homeButton = new JButton("Home");
-        homeButton.setBounds(20, 8, 170, 32);
+        homeButton.setBounds(30, 8, 170, 32);
         categoryPanel.add(homeButton);
 
         categoryLabel = new JLabel("Categories:");

@@ -21,7 +21,8 @@ public class DBConnection {
             + "email VARCHAR(100) NOT NULL UNIQUE, "
             + "password VARCHAR(255) NOT NULL, "
             + "delivery_address VARCHAR(255), "
-            + "`role` VARCHAR(20) NOT NULL DEFAULT 'User')";
+            + "`role` VARCHAR(20) NOT NULL DEFAULT 'User'"
+            + ") ENGINE=InnoDB";
 
     public static void createDatabase() {
 
@@ -56,16 +57,14 @@ public class DBConnection {
     public static void createTables() {
 
         String[] tables = {
-
             CREATE_USERS_TABLE,
-
             "CREATE TABLE IF NOT EXISTS products ("
             + "id INT AUTO_INCREMENT PRIMARY KEY, "
             + "name VARCHAR(100) NOT NULL, "
             + "price DECIMAL(10,2) NOT NULL, "
             + "category VARCHAR(100) NOT NULL, "
             + "quantity INT NOT NULL DEFAULT 0"
-            + ")",
+            + ") ENGINE=InnoDB",
 
             "CREATE TABLE IF NOT EXISTS orders ("
             + "order_id INT AUTO_INCREMENT PRIMARY KEY, "
@@ -77,8 +76,11 @@ public class DBConnection {
             + "total_price DECIMAL(10,2) NOT NULL, "
             + "order_status VARCHAR(50) DEFAULT 'Pending', "
             + "payment_status VARCHAR(30) DEFAULT 'Pending', "
-            + "order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
-            + ")",
+            + "order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+            + "CONSTRAINT fk_orders_user "
+            + "FOREIGN KEY (user_id) REFERENCES users(id) "
+            + "ON UPDATE CASCADE ON DELETE RESTRICT"
+            + ") ENGINE=InnoDB",
 
             "CREATE TABLE IF NOT EXISTS order_items ("
             + "item_id INT AUTO_INCREMENT PRIMARY KEY, "
@@ -87,8 +89,14 @@ public class DBConnection {
             + "product_name VARCHAR(100) NOT NULL, "
             + "price DECIMAL(10,2) NOT NULL, "
             + "quantity INT NOT NULL, "
-            + "subtotal DECIMAL(10,2) NOT NULL"
-            + ")",
+            + "subtotal DECIMAL(10,2) NOT NULL, "
+            + "CONSTRAINT fk_items_order "
+            + "FOREIGN KEY (order_id) REFERENCES orders(order_id) "
+            + "ON UPDATE CASCADE ON DELETE CASCADE, "
+            + "CONSTRAINT fk_items_product "
+            + "FOREIGN KEY (product_id) REFERENCES products(id) "
+            + "ON UPDATE CASCADE ON DELETE RESTRICT"
+            + ") ENGINE=InnoDB",
 
             "CREATE TABLE IF NOT EXISTS product_reviews ("
             + "review_id INT AUTO_INCREMENT PRIMARY KEY, "
@@ -97,31 +105,35 @@ public class DBConnection {
             + "stars INT NOT NULL, "
             + "comment TEXT, "
             + "review_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+            + "CONSTRAINT fk_reviews_product "
+            + "FOREIGN KEY (product_id) REFERENCES products(id) "
+            + "ON UPDATE CASCADE ON DELETE RESTRICT, "
+            + "CONSTRAINT fk_reviews_user "
+            + "FOREIGN KEY (user_id) REFERENCES users(id) "
+            + "ON UPDATE CASCADE ON DELETE RESTRICT, "
             + "CHECK (stars BETWEEN 1 AND 5)"
-            + ")"
+            + ") ENGINE=InnoDB"
         };
 
         try (Connection conn = getConnection()) {
 
             if (conn == null) {
-                System.out.println("Cannot create tables. Database connection failed.");
-                return;
-            }
-
-            try (Statement stmt = conn.createStatement()) {
-
-                for (String sql : tables) {
-                    stmt.executeUpdate(sql);
-                }
-
-                System.out.println("All database tables are ready!");
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Table creation failed!");
-            e.printStackTrace();
+            System.out.println("Cannot create tables. Database connection failed.");
+            return;
         }
+
+        try (Statement stmt = conn.createStatement()) {
+
+            for (String sql : tables) {
+                stmt.executeUpdate(sql);
+            }
+            System.out.println("All database tables are ready!");
+        }
+    } catch (SQLException e) {
+        System.out.println("Table creation failed!");
+        e.printStackTrace();
     }
+}
 
     public static void addPaymentStatusColumn() {
 
